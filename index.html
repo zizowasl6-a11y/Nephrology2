@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nephrology &amp; Urology — Chart Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0B1220;
+    --surface:#141F35;
+    --surface-2:#1B2A47;
+    --line: rgba(232,237,247,0.10);
+    --ink:#EDF1FA;
+    --ink-dim:#8B98B8;
+    --cyan:#29B6F6;
+    --cyan-dim: rgba(41,182,246,0.18);
+    --green:#22C55E;
+    --green-dim: rgba(34,197,94,0.16);
+    --red:#EF4444;
+    --red-dim: rgba(239,68,68,0.16);
+    --gold:#F5B942;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background:
+      radial-gradient(ellipse 70% 50% at 8% -5%, rgba(41,182,246,0.10) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(20,40,90,0.35) 0%, transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  h1, h2, h3, .heading-font {
+    font-family: 'Sora', sans-serif;
+  }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ── STICKY HEADER ── */
+  #app-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(11,18,32,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 20px 12px;
+  }
+  .header-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .wordmark {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: normal;
+  }
+  .wordmark .z { font-weight: 800; color: var(--cyan); }
+  .wordmark .medicine { font-weight: 700; color: var(--ink); }
+  .header-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--ink-dim);
+    letter-spacing: 0.02em;
+  }
+  .header-progress-track {
+    margin-top: 12px;
+    width: 100%;
+    height: 4px;
+    background: var(--surface-2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .header-progress-fill {
+    height: 100%;
+    background: var(--cyan);
+    border-radius: 4px;
+    width: 0%;
+    transition: width .35s ease;
+  }
+
+  /* Secondary row: QUESTION n OF total + Score pill */
+  .quiz-subheader {
+    display: none;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 20px 0;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .quiz-subheader.visible { display: flex; }
+  .question-count-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-dim);
+  }
+  .score-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--gold);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    padding: 5px 14px;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; padding-top: 24px; }
+  .screen.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+
+  /* ── LEVEL 1: CATEGORY SCREEN ── */
+  .page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .page-subtitle {
+    color: var(--ink-dim);
+    font-size: 0.9rem;
+    margin-bottom: 22px;
+  }
+  .category-list, .topic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .category-card, .topic-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    text-align: left;
+    width: 100%;
+    color: var(--ink);
+    transition: border-color .15s ease, transform .1s ease;
+  }
+  .category-card:active, .topic-card:active { transform: scale(0.99); }
+  .category-card:hover, .topic-card:hover { border-color: rgba(41,182,246,0.4); }
+  .category-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: var(--cyan-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+  }
+  .category-card.mistakes-card .category-icon {
+    background: var(--red-dim);
+  }
+  .category-card.mistakes-card {
+    border-color: rgba(239,68,68,0.35);
+  }
+  .category-card.mistakes-card:hover {
+    border-color: rgba(239,68,68,0.6);
+  }
+  .category-card.mistakes-card.empty {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .category-info { flex: 1; min-width: 0; }
+  .category-name {
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+  }
+  .category-count {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--ink-dim);
+    font-size: 0.78rem;
+    margin-top: 3px;
+  }
+  .mistakes-card .category-count { color: var(--red); }
+  .chevron { color: var(--ink-dim); font-size: 1.1rem; flex-shrink: 0; }
+
+  /* Topic list badge */
+  .topic-badge {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--ink-dim);
+  }
+  .topic-info { flex: 1; min-width: 0; }
+  .topic-name { font-family: 'Sora', sans-serif; font-weight: 600; font-size: 0.98rem; }
+  .topic-subtitle {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--ink-dim);
+    font-size: 0.78rem;
+    margin-top: 3px;
+  }
+  .topic-progress-inline {
+    color: var(--cyan);
+    margin-top: 4px;
+    font-size: 0.78rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Back button */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: var(--ink-dim);
+    font-size: 0.88rem;
+    font-family: 'IBM Plex Sans', sans-serif;
+    padding: 6px 0;
+    margin-bottom: 16px;
+  }
+  .back-btn:hover { color: var(--cyan); }
+
+  /* ── SETUP PANEL ── */
+  .setup-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; font-family: 'Sora', sans-serif; }
+  .setup-desc { color: var(--ink-dim); font-size: 0.85rem; margin-bottom: 18px; }
+
+  .status-line {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--cyan);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .clear-progress-link {
+    background: none;
+    border: none;
+    color: var(--ink-dim);
+    text-decoration: underline;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.78rem;
+    padding: 0;
+  }
+  .clear-progress-link:hover { color: var(--red); }
+
+  .segmented {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .seg-pill {
+    flex: 1;
+    min-width: 100px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    border-radius: 100px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-align: center;
+    transition: all .15s ease;
+  }
+  .seg-pill.active {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .delay-slider-wrap {
+    display: none;
+    margin-bottom: 18px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .delay-slider-wrap.visible { display: block; }
+  .delay-slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+    margin-bottom: 10px;
+  }
+  .delay-slider-label span.value { color: var(--cyan); font-family: 'IBM Plex Mono', monospace; font-weight: 600; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    height: 4px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--cyan);
+    color: #061019;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    font-family: 'Sora', sans-serif;
+    transition: filter .15s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .question-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--cyan);
+  }
+  .review-badge {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    background: rgba(245,185,66,0.12);
+    border: 1px solid rgba(245,185,66,0.3);
+    border-radius: 100px;
+    padding: 4px 10px;
+    width: fit-content;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .review-badge.visible { display: inline-flex; }
+  .question-text {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 20px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface-2);
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding: 13px 16px;
+    text-align: left;
+    color: var(--ink);
+    font-size: 0.92rem;
+    transition: all .12s ease;
+  }
+  .option:not(.locked):hover {
+    border-color: rgba(41,182,246,0.4);
+  }
+  .option-badge {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(232,237,247,0.08);
+    color: var(--ink-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+  .option.correct {
+    border-color: var(--green);
+    background: var(--green-dim);
+  }
+  .option.correct .option-badge {
+    background: var(--green);
+    color: #06170f;
+  }
+  .option.wrong {
+    border-color: var(--red);
+    background: var(--red-dim);
+  }
+  .option.wrong .option-badge {
+    background: var(--red);
+    color: #1a0808;
+  }
+  .option.dimmed { opacity: 0.55; }
+
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .nav-btn.next {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    margin-left: auto;
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface-2);
+    border: 1px solid var(--cyan);
+    color: var(--ink);
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    z-index: 100;
+    white-space: nowrap;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── RESULTS VIEW ── */
+  .results-hero {
+    text-align: center;
+    padding: 10px 0 24px;
+  }
+  .results-score {
+    font-family: 'Sora', sans-serif;
+    font-size: 3.2rem;
+    font-weight: 800;
+    color: var(--cyan);
+    line-height: 1;
+  }
+  .results-caption {
+    color: var(--ink-dim);
+    font-size: 0.9rem;
+    margin-top: 8px;
+  }
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    margin: 22px 0;
+  }
+  .stat-block {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 10px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .stat-block.correct .stat-value { color: var(--green); }
+  .stat-block.wrong .stat-value { color: var(--red); }
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--ink-dim);
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .missed-section-title {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 14px;
+  }
+  .missed-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+  .missed-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .missed-num {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--ink-dim);
+    font-size: 0.72rem;
+    margin-bottom: 6px;
+  }
+  .missed-q { font-size: 0.92rem; font-weight: 600; margin-bottom: 10px; line-height: 1.4; }
+  .missed-answer-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.84rem;
+    margin-bottom: 5px;
+  }
+  .missed-answer-row .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    letter-spacing: 0.04em;
+  }
+  .tag.wrong-tag { background: var(--red-dim); color: var(--red); }
+  .tag.correct-tag { background: var(--green-dim); color: var(--green); }
+  .missed-actions { margin-top: 10px; text-align: right; }
+  .remove-mistake-btn {
+    background: none;
+    border: none;
+    color: var(--ink-dim);
+    font-size: 0.75rem;
+    text-decoration: underline;
+  }
+  .remove-mistake-btn:hover { color: var(--red); }
+
+  .empty-state {
+    text-align: center;
+    padding: 30px 10px;
+    color: var(--ink-dim);
+  }
+  .empty-state .emoji { font-size: 2.2rem; margin-bottom: 10px; }
+
+  .results-actions { display: flex; gap: 10px; margin-top: 6px; }
+  .btn-secondary {
+    flex: 1;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 14px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 480px) {
+    .results-score { font-size: 2.5rem; }
+    .wordmark { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app-header">
+  <div class="header-inner">
+    <div class="header-row">
+      <div class="wordmark"><span class="z">Z</span><span class="medicine"> Medicine</span></div>
+      <div class="header-counter" id="header-counter">— / —</div>
+    </div>
+    <div class="header-progress-track"><div class="header-progress-fill" id="header-progress-fill"></div></div>
+  </div>
+</div>
+
+<div class="quiz-subheader" id="quiz-subheader">
+  <div class="question-count-label" id="question-count-label">QUESTION 1 OF 1</div>
+  <div class="score-pill" id="score-pill">Score: 0</div>
+</div>
+
+<div class="wrap">
+
+  <!-- LEVEL 1: CATEGORY SCREEN -->
+  <div class="screen active" id="screen-categories">
+    <div class="page-title">Choose a section to start</div>
+    <div class="page-subtitle">Nephrology &amp; Urology chart review</div>
+    <div class="category-list" id="category-list"></div>
+  </div>
+
+  <!-- LEVEL 2: TOPIC SCREEN -->
+  <div class="screen" id="screen-topics">
+    <button class="back-btn" id="back-to-categories">‹ Back to sections</button>
+    <div class="page-title" id="topic-screen-title">Category</div>
+    <div class="page-subtitle" id="topic-screen-subtitle">Select a topic</div>
+    <div class="topic-list" id="topic-list"></div>
+  </div>
+
+  <!-- SETUP PANEL -->
+  <div class="screen" id="screen-setup">
+    <button class="back-btn" id="back-to-topics">‹ Back</button>
+    <div class="card">
+      <div class="setup-title" id="setup-title">Topic name</div>
+      <div class="setup-desc">How should missed questions reappear during this session?</div>
+
+      <div class="status-line" id="status-line" style="display:none;">
+        <span id="status-line-text"></span>
+        <button class="clear-progress-link" id="clear-progress-btn">Clear progress</button>
+      </div>
+
+      <div class="segmented" id="repeat-segmented">
+        <button class="seg-pill active" data-mode="none">No repeat</button>
+        <button class="seg-pill" data-mode="delay">After a delay</button>
+        <button class="seg-pill" data-mode="end">After all questions</button>
+      </div>
+
+      <div class="delay-slider-wrap" id="delay-slider-wrap">
+        <div class="delay-slider-label"><span>Delay before requeue</span><span class="value" id="delay-value">3 min</span></div>
+        <input type="range" id="delay-slider" min="1" max="15" value="3">
+      </div>
+
+      <button class="btn-primary" id="start-quiz-btn">Start Quiz</button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="screen" id="screen-quiz">
+    <div class="card question-card">
+      <div class="review-badge" id="review-badge">↻ Requeued</div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options-container"></div>
+    </div>
+    <div class="quiz-nav">
+      <button class="nav-btn prev" id="prev-btn">‹ Previous</button>
+      <button class="nav-btn next" id="next-btn">Next ›</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="screen" id="screen-results">
+    <div class="results-hero">
+      <div class="results-score" id="results-score">0%</div>
+      <div class="results-caption" id="results-caption">Quiz complete</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-block correct"><div class="stat-value" id="stat-correct">0</div><div class="stat-label">Correct</div></div>
+      <div class="stat-block wrong"><div class="stat-value" id="stat-wrong">0</div><div class="stat-label">Wrong</div></div>
+      <div class="stat-block total"><div class="stat-value" id="stat-total">0</div><div class="stat-label">Total</div></div>
+    </div>
+    <div id="missed-section"></div>
+    <div class="results-actions">
+      <button class="btn-secondary" id="restart-btn">Restart Quiz</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script type="application/json" id="quiz-data">
+{"categories": [{"id": "nephro-uro", "name": "Nephrology & Urology", "icon": "🫘", "topics": [{"id": "group-b-22", "name": "Group B 22", "icon": "🅱️", "questions": [{"id": 0, "num": 1, "question": "Management of a stable young patient with a blunt renal trauma is:", "options": ["Exploration", "Conservative treatment", "Angioembolization", "Immediate nephrectomy", "Stent fixation"], "correct": 1}, {"id": 1, "num": 2, "question": "32 years old female patient presented after obstructed vaginal delivery with total urinary incontinence, which of the following is a possible cause:", "options": ["Neurogenic bladder", "Detrusor over activity", "Vesicovaginal fistula", "Stress urinary incontinence", "UTI"], "correct": 2}, {"id": 2, "num": 3, "question": "Which of the following tests confirm cancer of the prostate?", "options": ["PSA Test", "DRE Screening", "Biopsy of the prostate gland", "MRI", "CT urography"], "correct": 2}, {"id": 3, "num": 4, "question": "Which is the most likely organism to cause a UTI?", "options": ["Staph saprophyticus", "E coli", "Pseudomonas", "Klebsiella", "Strep faecalis"], "correct": 1}, {"id": 4, "num": 5, "question": "The most common cause of hematuria among women is:", "options": ["Glomerulonephritis", "Cystitis", "Renal tumors", "Bladder tumors", "Urinary stones"], "correct": 1}, {"id": 5, "num": 6, "question": "Nephrotoxicity is most commonly associated with:", "options": ["Aminoglycoside", "Amlodipine", "Sabutamol", "Paracetamol", "Atenolol"], "correct": 0}, {"id": 6, "num": 7, "question": "Serum urea and creatinine remain normal in:", "options": ["Hepatorenal syndrome", "Haemolytic-uraemic syndrome", "Unilateral hydronephrosis", "Acute kidney injury", "Stage 4 CKD"], "correct": 2}, {"id": 7, "num": 8, "question": "Hyper-acute T-wave in ECG is seen in:", "options": ["Hypernatraemia", "Hyponatraemia", "Hypokalemia", "Hyperkalemia", "Hypocalcaemia"], "correct": 3}, {"id": 8, "num": 9, "question": "Absolute indication for dialysis:", "options": ["Serum K > 6 mEq/l", "Serum urea level >200 mg/dl", "Serum creatinine level >4 mg/dl", "Clinical evidence of pericarditis", "Renal anaemia"], "correct": 3}, {"id": 9, "num": 10, "question": "Serum protein electrophoresis is a test for a suspected:", "options": ["Hairy cell leukaemia", "Myeloma kidney", "Amyloidosis", "Prostatic carcinoma", "Diabetic nephropathy"], "correct": 1}, {"id": 10, "num": 11, "question": "Inheritance of APKD is:", "options": ["Autosomal dominant", "Autosomal recessive", "X-linked dominant", "X-linked recessive", "No role for inheritance"], "correct": 0}, {"id": 11, "num": 12, "question": "In microalbuminuria, the range of albuminuria is:", "options": ["10-100 mg/day", "20-200 mg/day", "30-300 mg/day", "300-900 mg/day", "—"], "correct": 2}, {"id": 12, "num": 13, "question": "FSGS is commonly caused by:", "options": ["Paracetamol", "Theophylline", "Heroin", "Digitalis", "Bisobrolol"], "correct": 2}, {"id": 13, "num": 14, "question": "Which of the following drugs causes hypokalemia:", "options": ["Salbutamol", "Spironolactone", "B.blockers", "Amoxicilline", "Ceftriaxone"], "correct": 0}, {"id": 14, "num": 15, "question": "Nephrotic syndrome is not associated with:", "options": ["Hyperlipidemia", "Microalbuminuria", "Renal vein thrombosis", "Anasarca", "Nephrocalcinosis"], "correct": 1}, {"id": 15, "num": 16, "question": "As regard serum complement level in post-streptococcal GN:", "options": ["Consumed complement 4 and normal complement 3", "Normal complement 4 and consumed complement 3", "Both of complement 4 and complement 3 are consumed", "High level of serum complement 4, normal complement 3", "High level of serum complement 3"], "correct": 1}, {"id": 16, "num": 17, "question": "Hypophosphatemia, glycosuria, nephrocalcinosis and phosphaturia may be associated with:", "options": ["Type 1 RTA", "Type 4 RTA", "Type 2 RTA", "Diabetic nephropathy", "Alport Syndrome"], "correct": 2}, {"id": 17, "num": 18, "question": "Nephritic syndrome is not associated with:", "options": ["Microscopic hematuria", "Systemic hypertension", "Massive proteinuria", "Oliguria", "Renal impairment"], "correct": 2}, {"id": 18, "num": 19, "question": "IgA nephropathy commonly presents with:", "options": ["Systemic hypertension", "Acute kidney injury", "Haematuria", "Nephrotic syndrome", "Polyuria"], "correct": 2}, {"id": 19, "num": 20, "question": "Which of the following is not a complication of steroids:", "options": ["Osteoporosis", "Hypertension", "Eosinophilia", "Obesity", "Hypokalemia"], "correct": 2}, {"id": 20, "num": 21, "question": "The following is a side effect of Azathioprine:", "options": ["Leukopenia", "Osteoporosis", "Hypokalemia", "Hypocalcemia", "Hyperkalemia"], "correct": 0}, {"id": 21, "num": 22, "question": "Most cases of minimal change disease are characterized by good response to:", "options": ["Azathioprine", "Steroids", "Sirolimus", "Cyclosporine", "Methotrexate Section 2: Scenario-Based Short Answer Questions (SAQ)"], "correct": 1}]}, {"id": "end-semester-22", "name": "End semester 22", "icon": "📘", "questions": [{"id": 22, "num": 1, "question": "Oliguria is defined as urine output less than:", "options": ["400 ml/24 hours", "1000 ml/24 hours", "1500 ml/24 hours", "100 ml/24 hours", "50 ml/24 hours"], "correct": 0}, {"id": 23, "num": 2, "question": "Uraemic patient has the next respiration type:", "options": ["Apnea with coarse crackles", "Platypnea", "Kussmaul respiration", "Cheyne-Stokes respiration", "Biot respiration"], "correct": 2}, {"id": 24, "num": 3, "question": "The following is a cause of hyperchloremic metabolic acidosis:", "options": ["Persistent vomiting", "Salicylate poisoning", "Uraemia", "Diabetic ketoacidosis", "Severe Diarrhea"], "correct": 4}, {"id": 25, "num": 4, "question": "As regard Fractional excretion of Na, the following is true:", "options": ["It is more than 1 in acute tubular necrosis", "It is more than 1 in pre-renal acute kidney injury", "It is less than 1 in acute tubular necrosis", "It is one of the tests used to assess chronic kidney disease", "Has no value in acute kidney injury"], "correct": 0}, {"id": 26, "num": 5, "question": "As regard Stage I Chronic kidney disease, the following is true:", "options": ["The patient never presented by microalbuminuria", "Usually the patient presented by complications", "GFR <90 ML/minute", "GFR <60 ML/minute", "Patient has normal GFR (glomerular filtration rate)"], "correct": 4}, {"id": 27, "num": 6, "question": "In rapidly progressive glomerulonephritis the following is not true:", "options": ["Type 1 is characterized by few deposits (pauci immune)", "Is characterized by crescents in histopathology", "Cyclophosphamide/plasma exchange are essential in management", "Can be caused by drugs", "Systemic lupus is one of its causes"], "correct": 0}, {"id": 28, "num": 7, "question": "The following is not true regarding renal tubular acidosis (RTA):", "options": ["Chronic pyelonephritis causes Type II renal tubular acidosis", "Type IV RTA common in diabetics", "Fanconi syndrome usually presented by type II RTA", "Is a cause of hyperchloraemic metabolic acidosis", "Can be seen in sarcoidosis"], "correct": 0}, {"id": 29, "num": 8, "question": "Long history of heart failure which has lead to CKD is:", "options": ["Type I cardio-renal syndrome", "Type III cardio-renal syndrome", "Type V cardio-renal syndrome", "Type IV cardio-renal syndrome", "Type II cardio-renal syndrome"], "correct": 4}, {"id": 30, "num": 9, "question": "The following is correct about hyponatraemia:", "options": ["Hypothyroidism is a cause of hypovolemic type", "Pontine myelinolysis may be caused by rapid correction", "Never prevented by disturbed conscious level", "Uraemia is a cause of pseudohyponatremia", "Never seen in heart failure"], "correct": 1}, {"id": 31, "num": 10, "question": "IgA nephropathy in children most commonly presents with:", "options": ["Rash", "Diarrhea", "Synpharyngitic hematuria", "Headache", "Flank pain"], "correct": 2}, {"id": 32, "num": 11, "question": "Fanconi syndrome in children should be suspected in:", "options": ["Hyperuricemia", "Hyperphosphatemia", "Hypophosphatemia", "Hyperkalemia", "Alkalosis"], "correct": 2}, {"id": 33, "num": 12, "question": "The best marker for susceptibility to thromboembolism in a child with nephrotic syndrome is:", "options": ["Serum creatinine", "Degree of hypertension", "Degree of proteinuria", "Serum albumin", "Leg swelling"], "correct": 3}, {"id": 34, "num": 13, "question": "The following feature is present in Alport syndrome:", "options": ["Hearing loss", "Short stature", "Diabetes mellitus", "Neurofibromatosis", "Mental retardation"], "correct": 0}, {"id": 35, "num": 14, "question": "Nephritic syndrome is characterized by:", "options": ["Leg edema, mostly at the end of the day", "Facial edema in the morning", "Ascites", "Edema isn't found", "Generalized anasarca"], "correct": 1}, {"id": 36, "num": 15, "question": "Which of the following drugs causes hypokalemia:", "options": ["Spironolactone", "B-blockers", "Amikacin", "Long use of steroids", "Cyclosporine"], "correct": 3}, {"id": 37, "num": 16, "question": "The following CBC finding is characteristic for steroid therapy:", "options": ["Leucopenia", "Neutropenia", "Eosinopenia", "Eosinophillia", "Thrombcytopenia"], "correct": 2}, {"id": 38, "num": 17, "question": "The following drug is used in steroid resistant minimal change disease:", "options": ["Cyclosporine", "Methotrexate", "MMF", "Cyclophosphamide", "Azathioprin"], "correct": 3}, {"id": 39, "num": 18, "question": "The most accurate imaging study to characterize a renal mass is:", "options": ["Intravenous pyelography", "Computed tomography (CT)", "Magnetic resonance imaging (MRI)", "Renal arteriography", "Ultrasonography"], "correct": 1}, {"id": 40, "num": 19, "question": "Which is false about acute pyelonephritis?", "options": ["Fever, chills, and flank pain are common", "GIT symptoms may be present", "Ureteric stone is a risk factor", "Proteus is the commonest causative organism", "Renal imaging is mandatory in complicated cases"], "correct": 3}, {"id": 41, "num": 20, "question": "Which of the following is NOT a sign of a urethral injury?", "options": ["Blood at urethral meatus", "Hematoma at perineum", "High riding prostate", "Hematuria", "Hemodynamic instability"], "correct": 4}, {"id": 42, "num": 21, "question": "Twenty-eight years old female presented with stone 4-mm in the lower ureter without evidence of infection or hydronephrosis is best treated by:", "options": ["ESWL", "Laparoscopic ureterolithotomy", "Conservative treatment", "Ureteroscopy", "Open surgery"], "correct": 2}, {"id": 43, "num": 22, "question": "The treatment of Urgency Incontinence includes:", "options": ["Diuretics", "Sedatives", "Antimuscarinics", "Adrenergic agonists", "Oestrogen"], "correct": 2}]}, {"id": "group-b-23", "name": "Group B 23", "icon": "🅱️", "questions": [{"id": 44, "num": 1, "question": "Absolute indication for dialysis:", "options": ["Serum K>6 mEq/l", "Serum urea level >200 mg/dl", "Serum creatinine level >4 mg/dl", "Clinical evidence of pericarditis", "Renal anaemia"], "correct": 3}, {"id": 45, "num": 2, "question": "Rapidly progressive glomerulonephritis is not caused by the following:", "options": ["Minimal change disease", "Cryoglobulinamia", "Post-streptococcal glomerulonephritis", "Lupus nephritis", "Wegener's granulomatosis"], "correct": 0}, {"id": 46, "num": 3, "question": "Urine microscopy finding pathognomonic of some types of acute pyelonephritis is:", "options": ["Haematuria", "Leukocyte esterase", "Hyaline casts", "RBC casts", "Albuminuria"], "correct": 1}, {"id": 47, "num": 4, "question": "Which of the following is not a complication of steroids:", "options": ["Osteoporosis", "Hypertension", "Eosinophilia", "Obesity", "Hypokalemia"], "correct": 2}, {"id": 48, "num": 5, "question": "The following is a side effect of Azathioprine:", "options": ["Leukopenia", "Osteoporosis", "Hypokalemia", "Hypocalcemia", "Hyperkalemia"], "correct": 0}, {"id": 49, "num": 6, "question": "In microalbuminuria, the range of albuminuria is:", "options": ["10-100 mg/day", "20-200 mg/day", "30-300 mg/day", "300-900 mg/day", "300-600 mg/day"], "correct": 2}, {"id": 50, "num": 7, "question": "No contraindication for renal biopsy in the following disease:", "options": ["ADPKD", "Severe uncontrolled hypertension", "Severe thrombocytopenia", "Membranous nephropathy", "Bilateral peri-nephric abscess"], "correct": 3}, {"id": 51, "num": 8, "question": "Hemodialysis is not complicated by:", "options": ["Hypotension", "Peritonitis", "Arrhythmias", "Sudden death", "Hypocalcaemia"], "correct": 1}, {"id": 52, "num": 9, "question": "Oliguria is defined as urine output less than:", "options": ["400 ml/24 hours", "1000 ml/24 hours", "1500 ml/24 hours", "100 ml/24 hours", "50 ml/24 hours"], "correct": 0}, {"id": 53, "num": 10, "question": "Uraemic patient has the next respiration type:", "options": ["Apnea with coarse crackles", "Platypnea", "Kussmaul respiration", "Cheyne-Stokes respiration", "Biot respiration"], "correct": 2}, {"id": 54, "num": 11, "question": "About hematuria of upper urinary tract origin, which of the following statements is UNTRUE?", "options": ["It is usually dark red in color", "It is usually terminal", "It may be associated with upper urinary symptoms", "It may be associated with spindle-shape blood clots", "It may be due to urologic or nephrological causes"], "correct": 1}, {"id": 55, "num": 12, "question": "Which of the following is the most common cause of male infertility?", "options": ["Low sperm count", "Increased semen viscosity", "Poor sperm motility", "Abnormal sperm morphology", "Infections"], "correct": 0}, {"id": 56, "num": 13, "question": "Most common cause of Bladder outlet obstruction in a 3 months old child is:", "options": ["Congenital urethral stricture", "Bilharzial polyp", "Posterior urethral valve", "Bladder stone", "BPH"], "correct": 2}, {"id": 57, "num": 14, "question": "32-years old female patient presented after obstructed vaginal delivery with total urinary incontinence, which of the following is a possible cause:", "options": ["Neurogenic bladder", "Detrusor over activity", "Vesicovaginal fistula", "Stress urinary incontinence", "UTI"], "correct": 2}, {"id": 58, "num": 15, "question": "Which of the following causes nephrolithiasis:", "options": ["Primary hypoparathyroidism", "Primary hyperparathyroidism", "Renal artery stenosis", "H.pylori infection", "IgA nephropathy"], "correct": 1}, {"id": 59, "num": 16, "question": "The most common urologic cause of renal failure in male children is:", "options": ["Posterior urethral valve", "Horseshoe kidney", "Pelvi-ureteric Junction Obstruction", "Ureterovesical Junction Obstruction", "ADPKD"], "correct": 0}, {"id": 60, "num": 17, "question": "One of the following is not a complication of neglected BPH:", "options": ["Acute urinary retention", "UTI", "Hematuria", "Renal insufficiency", "Prostate cancer"], "correct": 4}, {"id": 61, "num": 18, "question": "63-years old male diagnosed with bladder cancer, stage (T3), best treated by:", "options": ["Radical cystectomy", "Partial cystectomy", "Radiotherapy", "Systemic Chemotherapy", "BCG instillation in the bladder"], "correct": 0}, {"id": 62, "num": 19, "question": "Stone 3-mm in the pelvic ureter in a 40-year old lady without evidence of hydronephrosis or infection is best treated by:", "options": ["Ureteroscopy", "ESWL", "Open surgery", "Conservative treatment", "Laparoscopic ureterolithotomy"], "correct": 3}, {"id": 63, "num": 20, "question": "Male patient 65 years old with prostate size 120 gram and large stone bladder, better treated by:", "options": ["Alpha-blocker", "Trans-urethral vaporization of Prostate", "Open prostatectomy", "Trans-Urethral Resection of Prostate", "Laser prostatectomy"], "correct": 2}, {"id": 64, "num": 21, "question": "Most common cause of renal insufficiency in children with volume depletion is:", "options": ["Renal artery thrombosis", "Renal vein thrombosis", "Cardiac failure", "Nephrotic syndrome", "Acute tubular necrosis"], "correct": 4}, {"id": 65, "num": 22, "question": "A child has severe dehydration and subsequently develops hematuria. CBC reveals thrombocytopenia. Most likely sequelae of severe dehydration in this patient is:", "options": ["Hypertension", "Nephrotic syndrome", "Glomerulonephritis", "Renal vein thrombosis", "Renal artery thrombosis"], "correct": 3}, {"id": 66, "num": 23, "question": "The most common cause of nephrotic syndrome in children is:", "options": ["Membranous nephropathy", "Minimal change disease", "Focal segmental glomerulosclerosis", "Mesangial proliferation", "Membranoproliferative glomerulonephritis"], "correct": 1}, {"id": 67, "num": 24, "question": "The most common hereditary kidney disease is:", "options": ["Autosomal recessive polycystic kidney disease", "Autosomal dominant polycystic kidney disease (ADPKD)", "Multicytic kidney disease", "Kidney stones", "Unilateral hypoplastic kidney"], "correct": 1}, {"id": 68, "num": 25, "question": "The most likely associated cardiac anomaly in children with autosomal dominant polycystic kidney disease is:", "options": ["VSD", "ASD", "Tetralogy of Fallot", "Cardiac tumor", "Mitral valve prolapse"], "correct": 4}, {"id": 69, "num": 26, "question": "The following disease causes renal affection and produces deafness:", "options": ["Proximal RTA", "Alport syndrome", "Fanconi syndrome", "Autosomal dominant distal RTA", "Autosomal recessive distal RTA"], "correct": 1}, {"id": 70, "num": 27, "question": "Nephrotic syndrome is not usually associated with:", "options": ["Hyperlipidemia", "Microalbuminuria", "Renal vein thrombosis", "Anasarca", "Nephrocalcinosis"], "correct": 1}, {"id": 71, "num": 28, "question": "As regard serum complement level in post-streptococcal GN:", "options": ["Consumed complement 4 and normal complement 3", "Normal complement 4 and consumed complement 3", "Both complement 4 and complement 3 are consumed", "High level of serum complement 4, normal complement 3", "High level of serum complement 3"], "correct": 1}, {"id": 72, "num": 29, "question": "Hypophosphatemia, glycosuria and phosphaturia may be associated with:", "options": ["Type 1 RTA", "Type 4 RTA", "Type 2 RTA", "Diabetic nephropathy", "Alport Syndrome"], "correct": 2}, {"id": 73, "num": 30, "question": "Nephritic syndrome is not associated with:", "options": ["Microscopic hematuria", "Systemic hypertension", "Heavy proteinuria", "Oliguria", "Renal impairment"], "correct": 2}]}, {"id": "group-a-23", "name": "Group A 23", "icon": "🅰️", "questions": [{"id": 74, "num": 1, "question": "Which of the following is the most common cause of male infertility?", "options": ["Low sperm count", "Increased semen viscosity", "Poor sperm motility", "Abnormal sperm morphology", "Infections"], "correct": 0}, {"id": 75, "num": 2, "question": "Management of a stable young patient with a blunt renal trauma is:", "options": ["Exploration", "Conservative treatment", "Angioembolization", "Immediate nephrectomy", "Stent fixation"], "correct": 1}, {"id": 76, "num": 3, "question": "32 years old female patient presented after obstructed vaginal delivery with total urinary incontinence, which of the following is a possible cause:", "options": ["Neurogenic bladder", "Detrusor over activity", "Vesicovaginal fistula", "Stress urinary incontinence", "UTI"], "correct": 2}, {"id": 77, "num": 4, "question": "Which of the following tests confirm cancer of the prostate?", "options": ["PSA Test", "DRE Screening", "Biopsy of the prostate gland", "MRI", "CT urography"], "correct": 2}, {"id": 78, "num": 5, "question": "Which is the most likely organism to cause a UTI?", "options": ["Staph saprophyticus", "E coli", "Pseudomonas", "Klebsiella", "Strep faecalis"], "correct": 1}, {"id": 79, "num": 6, "question": "The most common cause of hematuria among women is:", "options": ["Glomerulonephritis", "Cystitis", "Renal tumors", "Bladder tumors", "Urinary stones"], "correct": 1}, {"id": 80, "num": 7, "question": "One of the following is not a complication of neglected BPH:", "options": ["Acute urinary retention", "UTI", "Hematuria", "Renal insufficiency", "Prostate cancer"], "correct": 4}, {"id": 81, "num": 8, "question": "63-years old male diagnosed with bladder cancer, stage (T3), best treated by:", "options": ["Radical cystectomy", "Partial cystectomy", "Radiotherapy", "Systemic Chemotherapy", "BCG instillation in the bladder"], "correct": 0}, {"id": 82, "num": 9, "question": "Stone 3-mm in the pelvic ureter in a 40-year old lady without evidence of hydronephrosis or infection is best treated by:", "options": ["Ureteroscopy", "ESWL", "Open surgery", "Conservative treatment", "Laparoscopic ureterolithotomy"], "correct": 3}, {"id": 83, "num": 10, "question": "Male patient 65 years old with prostate size 120 gram and large stone bladder, better treated by:", "options": ["Alpha-blocker", "Trans-urethral vaporization of Prostate", "Open prostatectomy", "Trans-Urethral Resection of Prostate", "Laser prostatectomy"], "correct": 2}, {"id": 84, "num": 11, "question": "Nephrotoxicity is most commonly associated with:", "options": ["Aminoglycoside", "Amlodipine", "Sabutamol", "Paracetamol", "Atenolol"], "correct": 0}, {"id": 85, "num": 12, "question": "Serum urea and creatinine remain normal in:", "options": ["Hepatorenal syndrome", "Haemolytic-uraemic syndrome", "Unilateral hydronephrosis", "Acute kidney injury", "Stage 4 CKD"], "correct": 2}, {"id": 86, "num": 13, "question": "Hyper-acute T-wave in ECG is seen in:", "options": ["Hypernatraemia", "Hyponatraemia", "Hypokalemia", "Hyperkalemia", "Hypocalcaemia"], "correct": 3}, {"id": 87, "num": 14, "question": "Absolute indication for dialysis:", "options": ["Serum K > 6 mEq/l", "Serum urea level >200 mg/dl", "Serum creatinine level >4 mg/dl", "Clinical evidence of pericarditis", "Renal anaemia"], "correct": 3}, {"id": 88, "num": 15, "question": "Serum protein electrophoresis is a test for a suspected:", "options": ["Hairy cell leukaemia", "Myeloma kidney", "Amyloidosis", "Prostatic carcinoma", "Diabetic nephropathy"], "correct": 1}, {"id": 89, "num": 16, "question": "Inheritance of APKD is:", "options": ["Autosomal dominant", "Autosomal recessive", "X-linked dominant", "X-linked recessive", "No role for inheritance"], "correct": 0}, {"id": 90, "num": 17, "question": "In microalbuminuria, the range of albuminuria is:", "options": ["10-100 mg/day", "20-200 mg/day", "30-300 mg/day", "300-900 mg/day", "—"], "correct": 2}, {"id": 91, "num": 18, "question": "FSGS is commonly caused by:", "options": ["Paracetamol", "Theophylline", "Heroin", "Digitalis", "Bisobrolol"], "correct": 2}, {"id": 92, "num": 19, "question": "Which of the following drugs causes hypokalemia:", "options": ["Salbutamol", "Spironolactone", "B.blockers", "Amoxicilline", "Ceftriaxone"], "correct": 0}, {"id": 93, "num": 20, "question": "Nephrotic syndrome is not associated with:", "options": ["Hyperlipidemia", "Microalbuminuria", "Renal vein thrombosis", "Anasarca", "Nephrocalcinosis"], "correct": 1}, {"id": 94, "num": 21, "question": "As regard serum complement level in post-streptococcal GN:", "options": ["Consumed complement 4 and normal complement 3", "Normal complement 4 and consumed complement 3", "Both complement 4 and complement 3 are consumed", "High level of serum complement 4, normal complement 3", "High level of serum complement 3"], "correct": 1}, {"id": 95, "num": 22, "question": "Hypophosphatemia, glycosuria, nephrocalcinosis and phosphaturia may be associated with:", "options": ["Type 1 RTA", "Type 4 RTA", "Type 2 RTA", "Diabetic nephropathy", "Alport Syndrome"], "correct": 2}, {"id": 96, "num": 23, "question": "Nephritic syndrome is not associated with:", "options": ["Microscopic hematuria", "Systemic hypertension", "Massive proteinuria", "Oliguria", "Renal impairment"], "correct": 2}, {"id": 97, "num": 24, "question": "IgA nephropathy commonly presents with:", "options": ["Systemic hypertension", "Acute kidney injury", "Haematuria", "Nephrotic syndrome", "Polyuria"], "correct": 2}, {"id": 98, "num": 25, "question": "Which of the following is not a complication of steroids:", "options": ["Osteoporosis", "Hypertension", "Eosinophilia", "Obesity", "Hypokalemia"], "correct": 2}, {"id": 99, "num": 26, "question": "The following is a side effect of Azathioprine:", "options": ["Leukopenia", "Osteoporosis", "Hypokalemia", "Hypocalcemia", "Hyperkalemia"], "correct": 0}, {"id": 100, "num": 27, "question": "Most cases of minimal change disease are characterized by good response to:", "options": ["Azathioprine", "Steroids", "Sirolimus", "Cyclosporine", "Methotrexate"], "correct": 1}, {"id": 101, "num": 28, "question": "Most common cause of renal insufficiency in children with volume depletion is:", "options": ["Renal artery thrombosis", "Renal vein thrombosis", "Cardiac failure", "Nephrotic syndrome", "Acute tubular necrosis"], "correct": 4}, {"id": 102, "num": 29, "question": "The most common cause of nephrotic syndrome in children is:", "options": ["Membranous nephropathy", "Minimal change disease", "Focal segmental glomerulosclerosis", "Mesangial proliferation", "Membranoproliferative glomerulonephritis"], "correct": 1}, {"id": 103, "num": 30, "question": "The most common hereditary kidney disease is:", "options": ["Autosomal recessive polycystic kidney disease", "Autosomal dominant polycystic kidney disease (ADPKD)", "Multicytic kidney disease", "Kidney stones", "Unilateral hypoplastic kidney"], "correct": 1}]}, {"id": "group-b-24", "name": "Group B 24", "icon": "🅱️", "questions": [{"id": 104, "num": 1, "question": "The most accurate imaging study to characterize a renal mass is:", "options": ["Intravenous pyelography.", "Computed tomography (CT).", "Magnetic resonance imaging (MRI).", "Renal arteriography.", "Ultrasonography."], "correct": 1}, {"id": 105, "num": 2, "question": "Which is false about acute pyelonephritis?", "options": ["Fever, chills, and flank pain are common.", "GIT symptoms may be present.", "Ureteric stone is a risk factor.", "Proteus is the commonest causative organism.", "Renal imaging is mandatory in complicated cases."], "correct": 3}, {"id": 106, "num": 3, "question": "Twenty-eight years old female presented with stone 4-mm in the lower ureter without evidence of infection or hydronephrosis is best treated by:", "options": ["ESWL", "Laparoscopic ureterolithotomy", "Conservative treatment.", "Ureteroscopy.", "Open surgery"], "correct": 2}, {"id": 107, "num": 4, "question": "The treatment of Urgency Incontinence includes:", "options": ["Diuretics.", "Sedatives.", "Antimuscarinics", "α-adrenergic agonists", "Oestrogen"], "correct": 2}, {"id": 108, "num": 5, "question": "A 32-year-old man arrives at the ER with an exquisitely painful and \"woody\"-feeling penile erection of 15 hours duration. Which of the following is the possible penile abnormality?", "options": ["Phimosis", "Paraphimosis", "Fracture penis", "Priapism", "Peyronie's disease"], "correct": 3}, {"id": 109, "num": 6, "question": "The Standard treatment for stage (T2b) Bladder Cancer:", "options": ["Chemotherapy", "Radiotherapy", "Chemotherapy and Radiotherapy", "Radical cystectomy", "Immunotherapy."], "correct": 3}, {"id": 110, "num": 7, "question": "One of the following is not a complication of neglected BPH:", "options": ["Acute urinary retention", "UTI", "Hematuria", "Renal insufficiency", "Prostate cancer"], "correct": 4}, {"id": 111, "num": 8, "question": "Management of a stable young patient with a blunt renal trauma is:", "options": ["Exploration", "Conservative treatment", "Angioembolization", "Immediate nephrectomy", "Stent fixation"], "correct": 1}, {"id": 112, "num": 9, "question": "32 years old female patient presented after obstructed vaginal delivery with total urinary incontinence, which of the following is a possible cause:", "options": ["Neurogenic bladder.", "Detrusor over activity", "Vesicovaginal fistula.", "Stress urinary incontinence", "UTI"], "correct": 2}, {"id": 113, "num": 10, "question": "Which is the most likely organism to cause a UTI?", "options": ["Staph saprophyticus", "E coli", "Pseudomonas", "Klebsiella", "Strep faecalis"], "correct": 1}, {"id": 114, "num": 11, "question": "A child is diagnosed with autosomal dominant polycystic kidney disease (ADPKD). He suddenly became lethargic and developed seizure activities. Head CT scan reveals:", "options": ["Brain cyst", "Brain abscess", "Normal", "Rupture Brain aneurysm.", "Brain tumor"], "correct": 3}, {"id": 115, "num": 12, "question": "A common renal manifestation of sickle cell anemia:", "options": ["Hematuria", "Kidney infection", "Polycystic kidney", "Multicystic kidney", "Renal artery stenosis"], "correct": 0}, {"id": 116, "num": 13, "question": "Most common cause of ESRD (end stage renal disease) in children:", "options": ["Glomerulonephritis", "Focal segmental glomerulosclerosis", "Pyelonephritis", "Metabolic", "Congenital renal disease"], "correct": 4}, {"id": 117, "num": 14, "question": "An 8-year old boy appears in a clinic for a routine checkup. Urinalysis reveals microscopic hematuria. He is asymptomatic. P/E is unremarkable. Most likely diagnosis:", "options": ["Nephrotic syndrome", "Acute glomerulonephritis", "Polycystic kidney", "Renal stone", "Absence of renal disease"], "correct": 4}, {"id": 118, "num": 15, "question": "The most common hereditary kidney disease is:", "options": ["Autosomal recessive polycystic kidney disease", "Autosomal dominant polycystic kidney disease", "Multicystic kidney disease", "Kidney stones", "Unilateral hypoplastic kidney"], "correct": 1}, {"id": 119, "num": 16, "question": "The most common organism that causes peritonitis in patients with an idiopathic nephrotic syndrome is:", "options": ["E. coli", "Staphylococcus aureus", "Pseudomonas aeruginosa", "Staphylococcus epidermidis", "Streptococcus pneumonia"], "correct": 4}, {"id": 120, "num": 17, "question": "All of the following conditions cause gross hematuria except:", "options": ["IgA nephropathy", "Alport syndrome", "SLE nephritis", "Posterior urethral valve", "Henoch-Schonlein purpura nephritis"], "correct": 1}, {"id": 121, "num": 18, "question": "The Fanconi syndrome is characterized by which of the following?", "options": ["Azotemia, edema, and hypertension", "Glycosuria, aminoaciduria, and phosphaturia", "Hematuria, glycosuria, and proteinuria", "Hypoglycemia, glycosuria, hypoglycinemia, and glycinuria", "Uremia, phosphaturia, and albuminuria"], "correct": 1}, {"id": 122, "num": 19, "question": "A 9-year-old girl P/W persistent proteinuria that is detected in a routine urinalysis. She is asymptomatic. The preferred method to make the diagnosis is:", "options": ["Renal scan", "VCUG", "Renal U/S", "Urine culture", "Collection of urine in both resting (supine) and active (upright) position, especially a split 24-hour urine collection."], "correct": 4}, {"id": 123, "num": 20, "question": "The mother noted pink staining in diapers during a routine care of her newborn. Most likely diagnosis is:", "options": ["Phenylketonuria (PKU)", "Urate due to hot climate", "Hemolytic jaundice", "Nephrotic syndrome", "Congenital erythropoietic porphyria (CEP)"], "correct": 1}, {"id": 124, "num": 21, "question": "Which of the following conditions is the most common cause of nephrotic syndrome in adults:", "options": ["Minimal change disease", "Membranous nephropathy", "Focal segmental glomerulosclerosis", "IgA nephropathy", "Alport syndrome"], "correct": 1}, {"id": 125, "num": 22, "question": "The normal Glomerular filtration rate in Stage II CKD is:", "options": ["80-100 ml/min", "45-59 ml/min", "60-89 ml/min", "50-60 ml/min", "10-20 ml/min"], "correct": 2}, {"id": 126, "num": 23, "question": "The following is not true as regard functions of the kidney:", "options": ["Removal of waste products", "Degradation of Insulin", "Control of blood pressure", "Sodium homeostasis", "The only organ concerned with vitamin D activation"], "correct": 4}, {"id": 127, "num": 24, "question": "Which of the following casts found in advanced CKD:", "options": ["Broad cast", "Hyaline cast", "RBCs cast", "Lipid cast", "Granular cast"], "correct": 0}, {"id": 128, "num": 25, "question": "Which of the following is not a complication of autosomal dominant polycystic kidney disease:", "options": ["Hypertension", "Renal anemia", "Renal stones", "Hematuria", "End stage kidney disease"], "correct": 1}, {"id": 129, "num": 26, "question": "The following is not true in pregnancy:", "options": ["Serum creatinine slightly increase in 1st trimester", "Increases Glomerular infiltration rate", "Serum creatinine is higher in 3rd trimester", "Renal biopsy is very risky", "Microalbuminuria is usually present"], "correct": 0}, {"id": 130, "num": 27, "question": "In Rapidly progressive glomerulonephritis the following is not true:", "options": ["Crescents are present in renal biopsy", "It is usually associated with acute renal shutdown", "Heavy proteinuria must be present", "Lupus nephritis is one of the causes", "Active urinary sediment is usually present"], "correct": 2}, {"id": 131, "num": 28, "question": "Dysnatraemia is usually complicated with:", "options": ["Polyuria", "Arrhythmias", "Acute dyspnea", "Disturbed conscious level", "Tetany"], "correct": 3}, {"id": 132, "num": 29, "question": "The following drug can reverse heart block caused by hyperkalaemia:", "options": ["Calcium gluconate", "Amiodarone", "Digitalis", "Isosorbid Dinitrate", "Amlodipine"], "correct": 0}, {"id": 133, "num": 30, "question": "Which of the following anti-diabetic medications has a great role in prevention of diabetic nephropathy:", "options": ["Gliclazide", "Empagliflozin", "Metformin", "Sitagliptin", "Linagliptin"], "correct": 1}]}, {"id": "group-a-24", "name": "Group A 24", "icon": "🅰️", "questions": [{"id": 134, "num": 1, "question": "The most accurate imaging study to characterize a renal mass is:", "options": ["intravenous pyelography.", "computed tomography (CT).", "magnetic resonance imaging (MRI).", "renal arteriography.", "ultrasonography"], "correct": 1}, {"id": 135, "num": 2, "question": "Twenty-eight years old female presented with stone 4-mm in the lower ureter without evidence of infection or hydronephrosis is best treated by", "options": ["ESWL", "Laparoscopic ureterolithotomy", "Conservative treatment.", "Ureteroscopy.", "Open surgery"], "correct": 2}, {"id": 136, "num": 3, "question": "The treatment of Urgency Incontinence includes:", "options": ["Diuretics.", "Sedatives.", "Antimuscarinics", "α-adrenergic agonists", "Oestrogen"], "correct": 2}, {"id": 137, "num": 4, "question": "The Standard treatment for stage (T2b) Bladder Cancer:", "options": ["Chemotherapy", "Radiotherapy", "Chemotherapy and Radiotherapy", "Radical cystectomy", "Immunotherapy."], "correct": 3}, {"id": 138, "num": 5, "question": "Which of the following is the most common cause of male infertility?", "options": ["Low sperm count", "Increased semen viscosity", "Poor sperm motility", "Abnormal sperm morphology", "Infections"], "correct": 0}, {"id": 139, "num": 6, "question": "Which of the following causes nephrolithiasis:", "options": ["Primary hypoparathyroidism", "Primary hyperparathyroidism", "renal artery stenosis", "H.pylori infection", "Ig A nephropathy"], "correct": 1}, {"id": 140, "num": 7, "question": "Management of a stable young patient with a blunt renal trauma is:", "options": ["Exploration", "Conservative treatment", "Angioembolization", "Immediate nephrectomy", "Stent fixation"], "correct": 1}, {"id": 141, "num": 8, "question": "32 years old female patient presented after obstructed vaginal delivery with total urinary incontinence, which of the following is a possible cause:", "options": ["Neurogenic bladder.", "Detrusor over activity", "Vesicovaginal fistula.", "Stress urinary incontinence", "UTI"], "correct": 2}, {"id": 142, "num": 9, "question": "Which of the following tests confirm cancer of the prostate?", "options": ["PSA Test", "DRE Screening", "Biopsy of the prostate gland", "MRI", "C T urography"], "correct": 2}, {"id": 143, "num": 10, "question": "Male patient 65 years old with prostate size 120 gram and large stone bladder, better treated by:", "options": ["alpha-blocker", "Trans-urethral vaporization of Prostate.", "open prostatectomy", "Trans-Urethral Resection of Prostate", "laser prostatectomy"], "correct": 2}, {"id": 144, "num": 11, "question": "All of the following are Risk factors for UTI in children except:", "options": ["Constipation.", "Female gender.", "vesico-ureteric reflux (VUR).", "Proteinuria", "Previous UTIs"], "correct": 3}, {"id": 145, "num": 12, "question": "Complication of UTI in children include the following except:", "options": ["Sepsis.", "Renal abscess.", "Faiule to gain weight", "Pyelonephritis.", "Chronic kidney disease."], "correct": 2}, {"id": 146, "num": 13, "question": "All the following measures reduce the risk of recurrent urinary tract infection except one. Select the FALSE answer:", "options": ["Prescribe regular long term prophylactic antibiotics", "Treat for constipation", "Advice to children to go to the toilet promptly when they sense the urge to pass urine", "Perform renal ultrasound scan", "Advice to children to drink water regularly through the day"], "correct": 3}, {"id": 147, "num": 14, "question": "Which one of the following organism is a common cause of urine infection?", "options": ["Escherichia Coli", "Staphylococcus aureus", "Lactobacillus acidophilus", "Pseudomonas aeruginosa", "Candida albicans"], "correct": 0}, {"id": 148, "num": 15, "question": "Child with nephrotic syndrome", "options": ["Have high serum albumin levels", "Are likely to be hypertensive", "Need a renal biopsy to define cause", "Should have pneumococcal vaccination when in remission", "Stay on life-long penicillin prophylaxis"], "correct": 3}, {"id": 149, "num": 16, "question": "Most common cause of renal insufficiency in children with volume depletion:", "options": ["Renal artery thrombosis", "Renal vein thrombosis", "Cardiac failure", "Nephrotic syndrome", "Acute tubular necrosis"], "correct": 4}, {"id": 150, "num": 17, "question": "A child has severe dehydration and subsequently develops hematuria. CBC reveals thrombocytopenia. Most likely sequelae of severe dehydration in this patient is:", "options": ["Hypertension", "Nephrotic syndrome", "Glomerulonephritis", "Renal vein thrombosis", "Renal artery thrombosis"], "correct": 3}, {"id": 151, "num": 18, "question": "The most common cause of nephrotic syndrome in children is:", "options": ["Membranous nephropathy", "Minimal change disease", "Focal segmental glomerulosclerosis", "Mesangial proliferation", "Membranoproliferative glomerulonephritis"], "correct": 1}, {"id": 152, "num": 19, "question": "The most common hereditary kidney disease is:", "options": ["Autosomal recessive polycystic kidney disease", "Autosomal dominant polycystic kidney disease", "Multicytic kidney disease", "Kidney stones", "Unilateral hypoplastic kidney"], "correct": 1}, {"id": 153, "num": 20, "question": "The following disease cause renal affection and produces deafness:", "options": ["Proximal RTA", "Alport syndrome", "Fanconi syndrome", "Autosomal dominant distal RTA", "Autosomal recessive distal RTA"], "correct": 1}, {"id": 154, "num": 21, "question": "Which of the following medication usually added to steroid resistant minimal change disease:", "options": ["cyclosporine", "mycophenolate mofetil", "cyclophosphamide", "azathioprine", "albendazole"], "correct": 2}, {"id": 155, "num": 22, "question": "The Glomerular filtration rate in Stage I CKD is:", "options": ["90-120 ml/min", "45-59 ml/min", "60-89 ml/min", "50-60 ml/min", "10-20 ml/min"], "correct": 0}, {"id": 156, "num": 23, "question": "The following is not true as regard functions of the kidney:", "options": ["Degradation of Insulin", "Site of erythropoiesis", "Control of blood pressure", "Sodium homeostasis", "Removal of waste products"], "correct": 1}, {"id": 157, "num": 24, "question": "The following is true as regard 1st trimester of pregnancy:", "options": ["No change in serum creatinine", "Serum creatinine is slightly decreased", "Serum creatinine is slightly increased", "Microalbuminuria is an abnormal finding", "Renal blood flow declines obviously"], "correct": 1}, {"id": 158, "num": 25, "question": "which of the following is not a complication of autosomal dominant polycystic kidney disease:", "options": ["Postural hypotension", "Recurrent UTI", "Renal stones", "Hematuria", "End stage kidney disease"], "correct": 0}, {"id": 159, "num": 26, "question": "Which is the following used for staging of acute kidney injury:", "options": ["Ranson criteria", "Duke criteria", "Jones criteria", "Apatchi score", "RIFLE criteria"], "correct": 4}, {"id": 160, "num": 27, "question": "The following is not a cause of Rapidly progressive glomerulonephritis:", "options": ["Lupus nephritis", "Minimal change disease", "Good Pasteur syndrome", "Post streptococcal GN", "Renal vasculitis"], "correct": 1}, {"id": 161, "num": 28, "question": "Hypokalemia is usually complicated with:", "options": ["Polyuria", "Arrhythmias", "Acute dyspnea", "Disturbed conscious level", "Tetany"], "correct": 1}, {"id": 162, "num": 29, "question": "The following is not a sign of hypocalcaemia :", "options": ["Dehydration", "Tetany", "Circum-oral numbness", "Parathaesthias", "Proximal myopathy"], "correct": 0}, {"id": 163, "num": 30, "question": "Which is the following medication causes hyponatraemia :", "options": ["Paracetamol", "Hydrochlorothiazide", "Metformin", "Bisoprolol", "Linagliptin"], "correct": 1}]}, {"id": "end-semester-24", "name": "End semester 24", "icon": "📗", "questions": [{"id": 164, "num": 1, "question": "The following is NOT a cause of hyperkalemia:", "options": ["Spironolactone", "B-blockers", "Type IV RTA", "Metabolic acidosis", "Insulin infusion"], "correct": 4}, {"id": 165, "num": 2, "question": "Oliguria is defined as urine output less than:", "options": ["400 ml/24 hours", "1000 ml/24 hours", "1500 ml/24 hours", "100 ml/24 hours", "50 ml/24 hours"], "correct": 0}, {"id": 166, "num": 3, "question": "Uraemic patient has the next respiration type:", "options": ["Apnea with coarse crackles", "Platypnea", "Kussmaul respiration", "Cheyne-Stocks respiration", "Biot respiration"], "correct": 2}, {"id": 167, "num": 4, "question": "The following is NOT a cause of hypocalcaemia:", "options": ["Sarcoidosis", "Hypovitaminosis D", "Chronic kidney disease", "Malabsorption syndrome", "Polyurea"], "correct": 0}, {"id": 168, "num": 5, "question": "As regard Fractional excretion of Na, the following is true:", "options": ["It is more than 1 in acute tubular necrosis", "It is more than 1 in pre-renal acute kidney injury", "It is less than 1 in acute tubular necrosis", "It is one of the tests used to assess chronic kidney disease", "Has no value in acute kidney injury"], "correct": 0}, {"id": 169, "num": 6, "question": "As regard Stage I Chronic kidney disease, the following is true:", "options": ["The patient never presented by microalbuminuria", "Usually the patient presented by complications", "GFR <90 ML/minute", "GFR <60 ML/minute", "Patient has normal GFR (glomerular filtration rate)"], "correct": 4}, {"id": 170, "num": 7, "question": "In rapidly progressive glomerulonephritis the following is NOT true:", "options": ["Type I is characterized by few deposits (pauci-immune)", "Characterized by crescents in histopathology", "Cyclophosphamide/plasma exchange are essential in management", "Can be caused by drugs", "Systemic lupus is one of its causes"], "correct": 0}, {"id": 171, "num": 8, "question": "The following is NOT seen in post-streptococcal GN:", "options": ["Low complement 3 level", "Cola like urine", "High serum creatinine", "Heavy proteinuria", "Oliguria"], "correct": 3}, {"id": 172, "num": 9, "question": "Long history of heart failure which has lead to CKD is:", "options": ["Type I cardio-renal syndrome", "Type III cardio-renal syndrome", "Type V cardio-renal syndrome", "Type IV cardio-renal syndrome", "Type II cardio-renal syndrome"], "correct": 4}, {"id": 173, "num": 10, "question": "The following is NOT correct about pregnancy:", "options": ["Serum creatinine is low in 1st trimester", "High GFR is usually present", "Renal biopsy is more dangerous", "Aggravates lupus activity", "Lower Limb Edema is a dangerous sign"], "correct": 4}, {"id": 174, "num": 11, "question": "The following is NOT a nephrotoxic drug:", "options": ["Garamycine", "Methotrexate", "Colchicine", "Azithromycin", "Diclofenac Sodium"], "correct": 3}, {"id": 175, "num": 12, "question": "A 32-year-old man suffers from 3 attacks of total hematuria after a blunt trauma to the left loin. His vital signs are stable. The next step should be:", "options": ["Keeping him under observation", "Surgical exploration", "Angioembolization", "Immediate cystoscopy", "Laparoscopic surgery"], "correct": 0}, {"id": 176, "num": 13, "question": "A 67-year-old man with BPH and a prostate volume of 60 cc. He cannot withstand his symptoms in spite of 6 months of medical treatment. The preferable treatment option is:", "options": ["Open prostatectomy", "Transurethral resection of the prostate (TURP)", "Transurethral Needle Ablation of the Prostate (TUNA)", "Laparoscopic prostatectomy", "Follow up"], "correct": 2}, {"id": 177, "num": 14, "question": "A 7-year-old boy presents with a painful Rt scrotal swelling of 12 hours duration with no history of trauma. His temperature is 37.6 and the Rt testicle is severely tender and swollen. The proper management should start with:", "options": ["Doppler scrotal ultrasonography", "Urine analysis and culture", "Hot fomentations and antibiotics for 5 days", "CT scanning", "Follow up"], "correct": 0}, {"id": 178, "num": 15, "question": "Lines of treatment of superficial (non-muscle-invasive) bladder cancer:", "options": ["Transurethral resection of the tumor (TURT)", "Intravesical BCG", "Intravesical Chemotherapy", "All of the above", "None of the above"], "correct": 3}, {"id": 179, "num": 16, "question": "Optimal management of 1 cm lower ureteric stone is:", "options": ["Ureterolithotomy", "ESWL", "Ureteroscopy", "Medical treatment", "Follow up"], "correct": 2}, {"id": 180, "num": 17, "question": "In children, Hypertensive encephalopathy is most commonly associated with the following disease:", "options": ["Renal", "Hepatic", "Adrenal", "Pituitary", "Thyroid"], "correct": 0}, {"id": 181, "num": 18, "question": "The anemia noted in patients with chronic renal failure is:", "options": ["Hypochromic and microcytic", "Hypochromic and normocytic", "Normochromic and normocytic", "Hyperchromic and macrocytic", "Normochromic and microcytic"], "correct": 2}, {"id": 182, "num": 19, "question": "All of the following conditions produce hypokalemia except:", "options": ["Insulin", "Beta-agonist", "Alkaline pH", "Increased aldosterone", "Chronic kidney disease"], "correct": 4}, {"id": 183, "num": 20, "question": "The following disease causes renal affection and produces deafness:", "options": ["Proximal RTA", "Alport syndrome", "Fanconi syndrome", "Autosomal dominant distal RTA", "Autosomal recessive distal RTA"], "correct": 1}, {"id": 184, "num": 21, "question": "In children, the most common cause of gross hematuria is:", "options": ["Urinary tract infections", "Meatal stenosis", "Trauma", "IgA nephropathy", "Glomerulonephritis"], "correct": 3}]}, {"id": "group-a-25", "name": "Group A 25", "icon": "🅰️", "questions": [{"id": 185, "num": 1, "question": "In a child with nephrotic syndrome, which of the following is often elevated?", "options": ["Lipids", "Hemoglobin", "Bilirubin", "Glucose", "Potassium"], "correct": 0}, {"id": 186, "num": 2, "question": "The most common presenting symptom of chronic kidney disease in children is:", "options": ["Growth retardation", "Fever", "Pallor", "Polydipsia", "Abdominal pain"], "correct": 0}, {"id": 187, "num": 3, "question": "The most common cause of nephrotic syndrome in children is:", "options": ["FSGS", "Minimal change disease", "Membranous", "Lupus nephritis", "Diabetic nephropathy"], "correct": 1}, {"id": 188, "num": 4, "question": "Which of the following is most commonly seen in patients with Alport syndrome?", "options": ["Hearing loss", "Hyperlipidemia", "Hyperkalemia", "Azotemia", "Jaundice"], "correct": 0}, {"id": 189, "num": 5, "question": "What is the most common cause of chronic kidney disease in vesicoureteral reflux?", "options": ["Recurrent UTIs", "Acute kidney injury", "Hypertension", "Pyelonephritis", "Renal fibrosis"], "correct": 3}, {"id": 190, "num": 6, "question": "Which of the following is most commonly associated with Fanconi syndrome?", "options": ["Hypercalcemia", "Hyperkalemia", "Proteinuria", "Glucosuria", "Hematuria"], "correct": 3}, {"id": 191, "num": 7, "question": "Polycystic Kidney Disease (PKD) in children is typically inherited in which pattern?", "options": ["X-linked", "Autosomal dominant", "Autosomal recessive", "Mitochondrial", "Multifactorial"], "correct": 2}, {"id": 192, "num": 8, "question": "The presence of \"red blood cell casts\" in the urine is most indicative of:", "options": ["Glomerulonephritis", "Nephrolithiasis", "Pyelonephritis", "UTI", "Diabetes"], "correct": 0}, {"id": 193, "num": 9, "question": "The typical treatment for post-streptococcal glomerulonephritis in children involves:", "options": ["Antiviral medications", "High-dose steroids", "Antibiotics to eradicate the infection", "Diuretics and antihypertensive agents", "Plasmapheresis"], "correct": 3}, {"id": 194, "num": 10, "question": "The most common cause of Hemolytic Uremic Syndrome (HUS) in children is:", "options": ["Proteus", "E coli", "Streptococcus pyogenes", "Epstein-Barr virus", "Herpes simplex virus"], "correct": 1}, {"id": 195, "num": 11, "question": "Microalbuminuria in early pregnancy:", "options": ["Usual finding", "Dangerous", "Predicting preeclampsia", "Should be treated", "Indicates termination"], "correct": 0}, {"id": 196, "num": 12, "question": "The typical ECG finding in hypokalemia is:", "options": ["Peaked T waves", "U waves", "ST elevation", "Widened QRS", "QT shortening"], "correct": 1}, {"id": 197, "num": 13, "question": "Absolute indication for dialysis:", "options": ["Serum K > 7 mEq/l", "Serum urea >100 mg/dl", "Serum creatinine >3 mg/dl", "Anaemia", "Anorexia"], "correct": 0}, {"id": 198, "num": 14, "question": "Which diuretic is potassium-sparing?", "options": ["Furosemide", "Bumetanide", "Metolazone", "Spironolactone", "Hydrochlorothiazide"], "correct": 3}, {"id": 199, "num": 15, "question": "The following is NOT typical of chronic kidney disease:", "options": ["Anemia", "Hyperparathyroidism", "Increased creatinine", "Hypocalcemia", "Hypophosphataemia"], "correct": 4}, {"id": 200, "num": 16, "question": "Anemia of chronic kidney disease is mainly due to deficiency of:", "options": ["Iron", "Magnesium", "Vitamin B12", "Erythropoietin", "Calcium"], "correct": 3}, {"id": 201, "num": 17, "question": "The earliest finding in diabetic nephropathy is:", "options": ["Hematuria", "Proteinuria >3.5g/day", "Hypertension", "Microalbuminuria", "Decreased GFR"], "correct": 3}, {"id": 202, "num": 18, "question": "Nephritic syndrome is characterized by:", "options": ["Massive proteinuria", "Hypoalbuminemia", "RBC casts in urine", "Hyperlipidemia", "Anasarca"], "correct": 2}, {"id": 203, "num": 19, "question": "A patient with nephrotic syndrome develops acute dyspnea and chest pain. The most likely cause is:", "options": ["Pleural effusion", "Congestive heart failure", "Pulmonary embolism", "Pneumonia", "ARDS"], "correct": 2}, {"id": 204, "num": 20, "question": "Bence Jones protein is typically found in:", "options": ["Minimal change disease", "FSGS", "Myeloma kidney", "Diabetic nephropathy", "Amyloidosis"], "correct": 2}, {"id": 205, "num": 21, "question": "Acute urinary retention is most often caused by?", "options": ["Benign prostatic hyperplasia", "Stones", "Cystitis", "Urethritis", "Stricture"], "correct": 0}, {"id": 206, "num": 22, "question": "Visible hematuria without pain is most commonly associated with?", "options": ["Tumor", "Trauma", "Stones", "Infection", "Exercise"], "correct": 0}, {"id": 207, "num": 23, "question": "First-line treatment for high-grade non-muscle invasive bladder cancer:", "options": ["Surgery", "BCG", "Chemotherapy", "Radiation", "Surveillance"], "correct": 0}, {"id": 208, "num": 24, "question": "Which term describes sperm with abnormal morphology?", "options": ["Teratospermia", "Oligospermia", "Azoospermia", "Asthenospermia", "Necrospermia"], "correct": 0}, {"id": 209, "num": 25, "question": "What is the most appropriate test to evaluate female urinary incontinence?", "options": ["Urodynamics", "Ultrasound", "MRI", "X-ray", "Cystoscopy"], "correct": 0}, {"id": 210, "num": 26, "question": "Which bacteria produce urease and contribute to stone formation?", "options": ["Proteus", "E coli", "Klebsiella", "Enterococcus", "Staphylococcus"], "correct": 0}, {"id": 211, "num": 27, "question": "Which of the following tumors is hormone-sensitive?", "options": ["Prostate", "Bladder", "Kidney", "Testicular", "Penile"], "correct": 0}, {"id": 212, "num": 28, "question": "Which factor increases the risk of recurrent UTI in young women?", "options": ["Intercourse", "Diabetes", "Catheter", "Surgery", "Obesity"], "correct": 0}, {"id": 213, "num": 29, "question": "The most specific tumor marker for testicular seminoma is:", "options": ["AFP", "CEA", "PSA", "HCG", "LDH"], "correct": 3}, {"id": 214, "num": 30, "question": "Most common site for prostate cancer metastasis:", "options": ["Brain", "Liver", "Lung", "Bone", "Kidney"], "correct": 3}]}, {"id": "group-b-25", "name": "Group B 25", "icon": "🅱️", "questions": [{"id": 215, "num": 1, "question": "Hyper-acute T-wave in ECG is seen in:", "options": ["Hypernatraemia", "Hyponatraemia", "Hypokalemia", "Hyperkalemia", "Hypocalcaemia"], "correct": 3}, {"id": 216, "num": 2, "question": "Absolute indication for dialysis:", "options": ["Serum K > 6 mEq/l", "Serum urea >200 mg/dl", "Serum creatinine >4 mg/dl", "Pericarditis", "Renal anaemia"], "correct": 3}, {"id": 217, "num": 3, "question": "Nephrotoxicity is most commonly associated with:", "options": ["Aminoglycoside", "Amlodipine", "Sabutamol", "Paracetamol", "Atenolol"], "correct": 0}, {"id": 218, "num": 4, "question": "Serum urea and creatinine remain normal in:", "options": ["Hepatorenal syndrome", "AKI", "Unilateral hydronephrosis", "Anuria", "Stage 4 CKD"], "correct": 2}, {"id": 219, "num": 5, "question": "Serum protein electrophoresis is a test for a suspected:", "options": ["Hairy cell leukaemia", "Myeloma kidney", "Amyloidosis", "Prostatic carcinoma", "Diabetic nephropathy"], "correct": 1}, {"id": 220, "num": 6, "question": "Inheritance of APKD is:", "options": ["Autosomal dominant", "Autosomal recessive", "X-linked dominant", "X-linked recessive", "Not inherited"], "correct": 0}, {"id": 221, "num": 7, "question": "In microalbuminuria, the range of albuminuria is:", "options": ["10-100 mg/day", "20-200 mg/day", "30-300 mg/day", "300-900 mg/day", ">1 g/day"], "correct": 2}, {"id": 222, "num": 8, "question": "FSGS is commonly caused by:", "options": ["Paracetamol", "Theophylline", "Heroin", "Digitalis", "Bisobrolol"], "correct": 2}, {"id": 223, "num": 9, "question": "Which of the following drugs causes hypokalemia:", "options": ["Salbutamol", "Spironolactone", "B.blockers", "Amoxicilline", "Ceftriaxone"], "correct": 0}, {"id": 224, "num": 10, "question": "Nephrotic syndrome is not associated with:", "options": ["Hyperlipidemia", "Microalbuminuria", "Hypoalbuminaemia", "Anasarca", "Nephrocalcinosis"], "correct": 1}, {"id": 225, "num": 11, "question": "Hypophosphatemia, glycosuria, nephrocalcinosis and phosphaturia may be associated with:", "options": ["Type 1 RTA", "Type 4 RTA", "Type 2 RTA", "Diabetic nephropathy", "Alport Syndrome"], "correct": 2}, {"id": 226, "num": 12, "question": "As regard serum complement level in post-streptococcal GN:", "options": ["Consumed C4 and normal C3", "Normal C4 and consumed C3", "Both are consumed", "Both are elevated", "High level of serum C3"], "correct": 1}, {"id": 227, "num": 13, "question": "Nephritic syndrome is not associated with:", "options": ["Microscopic hematuria", "Hypertension", "Massive proteinuria", "Oliguria", "Renal impairment"], "correct": 2}, {"id": 228, "num": 14, "question": "IgA nephropathy commonly presents with:", "options": ["Hypertension", "AKI", "Haematuria", "Nephrotic syndrome", "Polyuria"], "correct": 2}, {"id": 229, "num": 15, "question": "Which of the following is not a complication of steroids:", "options": ["Osteoporosis", "Hypertension", "Eosinophilia", "Obesity", "Hypokalemia"], "correct": 2}, {"id": 230, "num": 16, "question": "The following is a side effect of Azathioprine:", "options": ["Leukopenia", "Osteoporosis", "Hypokalemia", "Hypocalcemia", "Hyperkalemia"], "correct": 0}, {"id": 231, "num": 17, "question": "Most cases of minimal change disease are characterized by good response to:", "options": ["Azathioprine", "Steroids", "Sirolimus", "Cyclosporine", "Methotrexate"], "correct": 1}, {"id": 232, "num": 18, "question": "A child has nephrotic syndrome and flank pain with hematuria. Most likely due to:", "options": ["Hypertension", "Renal cyst", "Hypoalbuminaemia", "Renal vein thrombosis", "Renal artery thrombosis"], "correct": 3}, {"id": 233, "num": 19, "question": "The most common cause of nephrotic syndrome in children is:", "options": ["Membranous nephropathy", "Minimal change disease", "Focal segmental glomerulosclerosis", "Mesangial proliferation", "Membranoproliferative glomerulonephritis"], "correct": 1}, {"id": 234, "num": 20, "question": "The following disease causes renal affection and produces deafness:", "options": ["Proximal RTA", "Alport syndrome", "Fanconi syndrome", "Autosomal dominant distal RTA", "Autosomal recessive distal RTA"], "correct": 1}, {"id": 235, "num": 21, "question": "A 32-year-old man suffers from 3 attacks of total hematuria after a blunt trauma to the left loin. His vital signs are stable. The next step should be:", "options": ["Keeping him under observation", "Surgical exploration", "Angioembolization", "Immediate cystoscopy", "None of the above"], "correct": 0}, {"id": 236, "num": 22, "question": "A 67-year-old man with BPH and a prostate volume of 60 cc. He cannot withstand his symptoms in spite of 6 months of medical treatment. The preferable treatment option is:", "options": ["Open prostatectomy", "Transurethral resection of the prostate (TURP)", "Transurethral Needle Ablation of the Prostate (TUNA)", "Laparoscopic prostatectomy", "None of the above"], "correct": 1}, {"id": 237, "num": 23, "question": "A 7-year-old boy presents with a painful Rt scrotal swelling of 12 hours duration with no history of trauma. His temperature is 37.6 and the Rt testicle is severely tender and swollen. The proper management should start with:", "options": ["Scrotal Doppler", "Urine analysis and culture", "Hot fomentations and antibiotics for 5 days", "CT scanning", "None of the above"], "correct": 0}, {"id": 238, "num": 24, "question": "Lines of treatment of superficial (non-muscle-invasive) bladder cancer:", "options": ["Transurethral resection of the tumor (TURT)", "Intravesical BCG", "Intravesical Chemotherapy", "All of the above", "None of the above"], "correct": 3}, {"id": 239, "num": 25, "question": "Optimal management of 1 cm lower ureteric stone is:", "options": ["Ureterolithotomy", "ESWL", "Ureteroscopy", "Medical treatment", "None of the above"], "correct": 2}, {"id": 240, "num": 26, "question": "The most common urologic cause of renal failure in male children is:", "options": ["Posterior urethral valve", "Horseshoe kidney", "Pelvi-ureteric Junction Obstruction", "Adult Polycystic Kidney Disease (ADPKD)", "None of the above"], "correct": 0}, {"id": 241, "num": 27, "question": "Approximately how often is subfertility due to the male factor in infertile couples?", "options": ["10%", "25%", "33%", "50%", "2%"], "correct": 3}, {"id": 242, "num": 28, "question": "Uric acid calculi:", "options": ["Are characteristically radio-opaque", "Are typically well demonstrated by CT scan", "Are the most common upper tract calculi", "Can be dissolved by treatment with allopurinol", "None of the above"], "correct": 1}, {"id": 243, "num": 29, "question": "Which is the most likely organism to cause a UTI?", "options": ["Staph saprophyticus", "E coli", "Pseudomonas", "Klebsiella", "None of the above"], "correct": 1}, {"id": 244, "num": 30, "question": "32 years old female patient presented after obstructed vaginal delivery with total urinary incontinence, which of the following is a possible cause:", "options": ["Neurogenic bladder", "Detrusor over activity", "Vesicovaginal fistula", "Stress urinary incontinence", "None of the above"], "correct": 2}]}, {"id": "end-semester-2025", "name": "End semester 2025", "icon": "📙", "questions": [{"id": 245, "num": 1, "question": "A 70-year-old man complains of hesitancy, weak stream, and nocturia. Examination reveals a smooth, enlarged prostate. What is the most likely diagnosis?", "options": ["Prostate cancer", "Benign prostatic hyperplasia", "Urethral stricture", "Neurogenic bladder", "Bladder cancer"], "correct": 1}, {"id": 246, "num": 2, "question": "A 68-year-old male presents with painless gross hematuria. He has a smoking index 500. Which diagnosis should be most strongly suspected?", "options": ["Renal cell carcinoma", "Ureteric stone", "Bladder cancer", "Acute cystitis", "Prostatitis"], "correct": 2}, {"id": 247, "num": 3, "question": "A 4-year-old boy has recurrent UTIs. Ultrasound shows hydronephrosis, and a voiding cystourethrogram reveals retrograde flow of urine. What is the most likely diagnosis?", "options": ["Posterior urethral valves", "Vesicoureteral reflux", "Neurogenic bladder", "Hypospadias", "Ureteropelvic junction obstruction"], "correct": 1}, {"id": 248, "num": 4, "question": "A 33-year-old man has infertility and a dull ache in his left scrotum. Examination reveals a soft mass above the testicle that increases with standing. What is the most likely diagnosis?", "options": ["Hydrocele", "Testicular torsion", "Epididymitis", "Varicocele", "Spermatocele"], "correct": 3}, {"id": 249, "num": 5, "question": "A 65-year-old woman complains of urine leakage when sneezing or coughing. Physical exam shows no pelvic organ prolapse. What is the most likely type of incontinence?", "options": ["Urge incontinence", "Overflow incontinence", "Stress incontinence", "Mixed incontinence", "Functional incontinence"], "correct": 2}, {"id": 250, "num": 6, "question": "In microalbuminuria, the range of albuminuria is:", "options": ["10-100 mg/day", "20-200 mg/day", "30-300 mg/day", "300-900 mg/day", "300-600 mg/day"], "correct": 2}, {"id": 251, "num": 7, "question": "Which of the following is an indication for urgent haemodialysis?", "options": ["Serum creatinine of 3 mg/dl", "K of 5.7 mmol/l", "Serum HCO3 18 mM", "Pericardial rub", "Urea of 66 mg/dl"], "correct": 3}, {"id": 252, "num": 8, "question": "Oliguria is defined as urine output less than :", "options": ["400 ml/24 hours", "1000 ml/24 hours", "1500 ml/24 hours", "100 ml/24 hours", "50 ml/24 hours"], "correct": 0}, {"id": 253, "num": 9, "question": "The main reason for anemia in chronic kidney disease is:", "options": ["Vitamin K deficiency", "Iron deficiency", "Low erythropoietin production", "Infections", "B12 - deficiency"], "correct": 2}, {"id": 254, "num": 10, "question": "Uraemic patient has the next respiration type:", "options": ["Apnea with coarse crackles", "Platypnea", "Kussmaul respiration", "Cheyne-Stocks respiration", "Biot respiration"], "correct": 2}, {"id": 255, "num": 11, "question": "Bacteriuria, leucocyturia, fever, chill and disuria are typical for:", "options": ["Nephrotic syndrome", "Acute urinary tract infection", "Nephritic syndrome", "Renal cancer", "Chronic glomerulonephritis"], "correct": 1}, {"id": 256, "num": 12, "question": "A patient who has hyperkalemia. ECG shows :", "options": ["Hyperacute T wave", "U wave", "Delta wave", "Inverted T wave", "P-Pulmonale"], "correct": 0}, {"id": 257, "num": 13, "question": "which of the following drugs causes hyponatraemia:", "options": ["Paracetamol", "B-blockers", "Thiazides", "D-steroids", "Cyclosporine"], "correct": 2}, {"id": 258, "num": 14, "question": "The following CBC finding is characteristic for steroid therapy:", "options": ["Leucopenia", "Neutropenia", "Eosinopenia", "Eosinophilia", "Thrombocytopenia"], "correct": 2}, {"id": 259, "num": 15, "question": "The following drug is causes acute tubular necrosis in children:", "options": ["Azithromycin", "Gentamycine", "Hydroquine", "Cyclophosphamide", "Azathioprin"], "correct": 1}, {"id": 260, "num": 16, "question": "IgA nephropathy in children most commonly presents with:", "options": ["Rash", "Diarrhoea", "Syn-pharyngitic hematuria", "Headache", "Flank pain"], "correct": 2}, {"id": 261, "num": 17, "question": "Fanconi syndrome in children should be suspected in:", "options": ["Hyperuricemia", "Hyperphosphatemia", "Hypophosphatemia", "Hyperkalaemia", "Alkalosis"], "correct": 2}, {"id": 262, "num": 18, "question": "The best marker for susceptibility to thromboembolism in a child with nephrotic syndrome is:", "options": ["Serum creatinine", "Degree of hypertension", "Degree of proteinuria", "Serum albumin", "Leg swelling"], "correct": 3}, {"id": 263, "num": 19, "question": "The following feature is present in Alport syndrome:", "options": ["Hearing loss", "Short stature", "Diabetes mellitus", "Neurofibromatosis", "Mental retardation"], "correct": 0}, {"id": 264, "num": 20, "question": "Nephritic syndrome is characterized by:", "options": ["Oliguria", "Hypoalbuminaemia", "Clear urine", "Hyperlipidaemia", "Generalized anasarca"], "correct": 0}]}]}]}
+</script>
+
+<script>
+/* ===================== DATA & STORAGE ===================== */
+const QUIZ_DATA = JSON.parse(document.getElementById('quiz-data').textContent);
+
+const PROGRESS_KEY = 'zmed_nephro_progress_v1';
+const MISTAKES_KEY = 'zmed_nephro_mistakes_v1';
+
+function storageAvailable() {
+  try {
+    const t = '__zmed_test__';
+    localStorage.setItem(t, '1');
+    localStorage.removeItem(t);
+    return true;
+  } catch (e) { return false; }
+}
+const HAS_STORAGE = storageAvailable();
+
+function loadJSON(key, fallback) {
+  if (!HAS_STORAGE) return fallback;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function saveJSON(key, value) {
+  if (!HAS_STORAGE) return;
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+
+let progressStore = loadJSON(PROGRESS_KEY, {});
+let mistakesBank = loadJSON(MISTAKES_KEY, []); // [{qid, topicId, categoryId, addedAt}], newest first
+
+function saveProgress() { saveJSON(PROGRESS_KEY, progressStore); }
+function saveMistakes() { saveJSON(MISTAKES_KEY, mistakesBank); }
+
+/* Build quick lookup: qid -> {question, topic, category} */
+const QID_INDEX = {};
+QUIZ_DATA.categories.forEach(cat => {
+  cat.topics.forEach(topic => {
+    topic.questions.forEach(q => {
+      QID_INDEX[q.id] = { question: q, topicId: topic.id, topicName: topic.name, categoryId: cat.id };
+    });
+  });
+});
+
+function addToMistakesBank(qid, topicId, categoryId) {
+  const existingIdx = mistakesBank.findIndex(m => m.qid === qid);
+  if (existingIdx !== -1) {
+    const [entry] = mistakesBank.splice(existingIdx, 1);
+    entry.addedAt = Date.now();
+    mistakesBank.unshift(entry);
+  } else {
+    mistakesBank.unshift({ qid, topicId, categoryId, addedAt: Date.now() });
+  }
+  saveMistakes();
+  refreshMistakesCardIfVisible();
+}
+function removeFromMistakesBank(qid) {
+  mistakesBank = mistakesBank.filter(m => m.qid !== qid);
+  saveMistakes();
+  refreshMistakesCardIfVisible();
+}
+function clearMistakesBank() {
+  mistakesBank = [];
+  saveMistakes();
+  refreshMistakesCardIfVisible();
+}
+
+/* ===================== AUDIO ===================== */
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+  }
+  return audioCtx;
+}
+function playTone(freq, startTime, duration, type, gainPeak) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+  gain.gain.setValueAtTime(0, startTime);
+  gain.gain.linearRampToValueAtTime(gainPeak, startTime + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.02);
+}
+function playCorrectSound() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  playTone(800, now, 0.14, 'sine', 0.18);
+  playTone(1200, now + 0.11, 0.18, 'sine', 0.18);
+}
+function playWrongSound() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  playTone(200, now, 0.32, 'sawtooth', 0.13);
+}
+
+/* ===================== TOAST ===================== */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ===================== NAVIGATION / SCREEN STATE ===================== */
+const screens = {
+  categories: document.getElementById('screen-categories'),
+  topics: document.getElementById('screen-topics'),
+  setup: document.getElementById('screen-setup'),
+  quiz: document.getElementById('screen-quiz'),
+  results: document.getElementById('screen-results')
+};
+const quizSubheader = document.getElementById('quiz-subheader');
+const headerCounter = document.getElementById('header-counter');
+const headerProgressFill = document.getElementById('header-progress-fill');
+
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+  quizSubheader.classList.toggle('visible', name === 'quiz');
+  updateHeader();
+}
+
+function updateHeader() {
+  const active = Object.keys(screens).find(k => screens[k].classList.contains('active'));
+  if (active === 'quiz' && session) {
+    headerCounter.textContent = `${session.currentIndex + 1} / ${session.queue.length}`;
+    const pct = Math.round(((session.currentIndex) / session.queue.length) * 100);
+    headerProgressFill.style.width = pct + '%';
+  } else if (active === 'results' && session) {
+    headerCounter.textContent = `${session.queue.length} / ${session.queue.length}`;
+    headerProgressFill.style.width = '100%';
+  } else {
+    headerCounter.textContent = '— / —';
+    headerProgressFill.style.width = '0%';
+  }
+}
+
+/* ===================== LEVEL 1: CATEGORIES ===================== */
+const categoryListEl = document.getElementById('category-list');
+
+function renderCategories() {
+  categoryListEl.innerHTML = '';
+
+  QUIZ_DATA.categories.forEach(cat => {
+    const card = document.createElement('button');
+    card.className = 'category-card';
+    card.innerHTML = `
+      <div class="category-icon">${cat.icon}</div>
+      <div class="category-info">
+        <div class="category-name">${escapeHtml(cat.name)}</div>
+        <div class="category-count">${cat.topics.length} topics</div>
+      </div>
+      <div class="chevron">›</div>
+    `;
+    card.addEventListener('click', () => openCategory(cat.id));
+    categoryListEl.appendChild(card);
+  });
+
+  // My Mistakes card
+  const mCard = document.createElement('button');
+  mCard.className = 'category-card mistakes-card';
+  mCard.id = 'mistakes-card';
+  mCard.addEventListener('click', () => {
+    if (mistakesBank.length === 0) return;
+    openMistakesBank();
+  });
+  categoryListEl.appendChild(mCard);
+  renderMistakesCard();
+}
+
+function renderMistakesCard() {
+  const mCard = document.getElementById('mistakes-card');
+  if (!mCard) return;
+  const count = mistakesBank.length;
+  mCard.classList.toggle('empty', count === 0);
+  mCard.innerHTML = `
+    <div class="category-icon">✗</div>
+    <div class="category-info">
+      <div class="category-name">My Mistakes</div>
+      <div class="category-count">${count} question${count === 1 ? '' : 's'}</div>
+    </div>
+    <div class="chevron">›</div>
+  `;
+}
+function refreshMistakesCardIfVisible() {
+  if (screens.categories.classList.contains('active')) renderMistakesCard();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ===================== LEVEL 2: TOPICS ===================== */
+let currentCategory = null;
+const topicListEl = document.getElementById('topic-list');
+const topicScreenTitle = document.getElementById('topic-screen-title');
+const topicScreenSubtitle = document.getElementById('topic-screen-subtitle');
+
+function openCategory(catId) {
+  currentCategory = QUIZ_DATA.categories.find(c => c.id === catId);
+  topicScreenTitle.textContent = currentCategory.name;
+  topicScreenSubtitle.textContent = `${currentCategory.topics.length} topics available`;
+  renderTopics();
+  showScreen('topics');
+}
+
+function renderTopics() {
+  topicListEl.innerHTML = '';
+  currentCategory.topics.forEach((topic, i) => {
+    const prog = progressStore[topic.id];
+    const answeredCount = prog ? Object.keys(prog.answeredQids || {}).length : 0;
+    const total = topic.questions.length;
+    const card = document.createElement('button');
+    card.className = 'topic-card';
+    card.innerHTML = `
+      <div class="topic-badge">${i + 1}</div>
+      <div class="topic-info">
+        <div class="topic-name">${escapeHtml(topic.name)}</div>
+        <div class="topic-subtitle">${total} questions</div>
+        ${answeredCount > 0 ? `<div class="topic-progress-inline">You've answered ${answeredCount} of ${total} — ${total - answeredCount} remaining</div>` : ''}
+      </div>
+      <div class="chevron">›</div>
+    `;
+    card.addEventListener('click', () => openTopicSetup(topic));
+    topicListEl.appendChild(card);
+  });
+}
+
+document.getElementById('back-to-categories').addEventListener('click', () => {
+  renderCategories();
+  showScreen('categories');
+});
+
+/* ===================== SETUP PANEL ===================== */
+let activeTopicRef = null;      // {id, name, questions, isBank}
+let repeatMode = 'none';
+let reviewDelayMinutes = 3;
+
+const setupTitle = document.getElementById('setup-title');
+const statusLine = document.getElementById('status-line');
+const statusLineText = document.getElementById('status-line-text');
+const clearProgressBtn = document.getElementById('clear-progress-btn');
+const repeatSegmented = document.getElementById('repeat-segmented');
+const delaySliderWrap = document.getElementById('delay-slider-wrap');
+const delaySlider = document.getElementById('delay-slider');
+const delayValueLabel = document.getElementById('delay-value');
+const startQuizBtn = document.getElementById('start-quiz-btn');
+
+function openTopicSetup(topic) {
+  activeTopicRef = { id: topic.id, name: topic.name, questions: topic.questions, isBank: false, categoryId: currentCategory.id };
+  setupTitle.textContent = topic.name;
+  repeatMode = 'none';
+  reviewDelayMinutes = 3;
+  document.querySelectorAll('#repeat-segmented .seg-pill').forEach(p => p.classList.toggle('active', p.dataset.mode === 'none'));
+  delaySliderWrap.classList.remove('visible');
+  delaySlider.value = 3;
+  delayValueLabel.textContent = '3 min';
+
+  const prog = progressStore[topic.id];
+  const answeredCount = prog ? Object.keys(prog.answeredQids || {}).length : 0;
+  const total = topic.questions.length;
+  if (answeredCount > 0) {
+    statusLine.style.display = 'flex';
+    statusLineText.textContent = `You've answered ${answeredCount} of ${total} — ${total - answeredCount} remaining`;
+  } else {
+    statusLine.style.display = 'none';
+  }
+
+  showScreen('setup');
+}
+
+function openMistakesBank() {
+  const questions = mistakesBank.map(m => {
+    const ref = QID_INDEX[m.qid];
+    return ref ? ref.question : null;
+  }).filter(Boolean);
+  activeTopicRef = { id: '__mistakes__', name: 'My Mistakes', questions, isBank: true, categoryId: null };
+  setupTitle.textContent = 'My Mistakes';
+  repeatMode = 'none';
+  reviewDelayMinutes = 3;
+  document.querySelectorAll('#repeat-segmented .seg-pill').forEach(p => p.classList.toggle('active', p.dataset.mode === 'none'));
+  delaySliderWrap.classList.remove('visible');
+  delaySlider.value = 3;
+  delayValueLabel.textContent = '3 min';
+  statusLine.style.display = 'none';
+  showScreen('setup');
+}
+
+document.getElementById('back-to-topics').addEventListener('click', () => {
+  if (activeTopicRef && activeTopicRef.isBank) {
+    renderCategories();
+    showScreen('categories');
+  } else {
+    renderTopics();
+    showScreen('topics');
+  }
+});
+
+repeatSegmented.addEventListener('click', (e) => {
+  const btn = e.target.closest('.seg-pill');
+  if (!btn) return;
+  repeatMode = btn.dataset.mode;
+  document.querySelectorAll('#repeat-segmented .seg-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  delaySliderWrap.classList.toggle('visible', repeatMode === 'delay');
+});
+
+delaySlider.addEventListener('input', () => {
+  reviewDelayMinutes = parseInt(delaySlider.value, 10);
+  delayValueLabel.textContent = `${reviewDelayMinutes} min`;
+});
+
+clearProgressBtn.addEventListener('click', () => {
+  if (!activeTopicRef) return;
+  const ok = confirm(`Clear saved progress for "${activeTopicRef.name}"? This cannot be undone.`);
+  if (!ok) return;
+  delete progressStore[activeTopicRef.id];
+  saveProgress();
+  statusLine.style.display = 'none';
+});
+
+startQuizBtn.addEventListener('click', () => {
+  if (!activeTopicRef) return;
+  if (activeTopicRef.questions.length === 0) return;
+  startOrResumeSession(activeTopicRef);
+});
+
+/* ===================== QUIZ SESSION ===================== */
+let session = null; // { topicId, isBank, categoryId, queue, answers, currentIndex, score, everWrongQids:Set, requeuedQids:Set, repeatMode, delayMinutes, timers: [] }
+
+const questionCountLabel = document.getElementById('question-count-label');
+const scorePill = document.getElementById('score-pill');
+const reviewBadge = document.getElementById('review-badge');
+const questionTextEl = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+
+function makeQueueItem(question, review) {
+  return { qid: question.id, review: !!review };
+}
+
+function startOrResumeSession(topicRef) {
+  const saved = !topicRef.isBank ? progressStore[topicRef.id] : null;
+
+  if (saved && saved.queue && saved.queue.length && !saved.finished) {
+    session = {
+      topicId: topicRef.id,
+      isBank: topicRef.isBank,
+      categoryId: topicRef.categoryId,
+      queue: saved.queue.slice(),
+      answers: saved.answers.slice(),
+      currentIndex: Math.min(saved.currentIndex, saved.queue.length - 1),
+      score: saved.score,
+      everWrongQids: new Set(saved.everWrongQids || []),
+      requeuedQids: new Set(saved.requeuedQids || []),
+      repeatMode: saved.repeatMode || 'none',
+      delayMinutes: saved.delayMinutes || 3,
+      timers: []
+    };
+  } else {
+    const queue = topicRef.questions.map(q => makeQueueItem(q, false));
+    session = {
+      topicId: topicRef.id,
+      isBank: topicRef.isBank,
+      categoryId: topicRef.categoryId,
+      queue: queue,
+      answers: new Array(queue.length).fill(null),
+      currentIndex: 0,
+      score: 0,
+      everWrongQids: new Set(),
+      requeuedQids: new Set(),
+      repeatMode: repeatMode,
+      delayMinutes: reviewDelayMinutes,
+      timers: []
+    };
+  }
+
+  renderQuizItem();
+  showScreen('quiz');
+}
+
+function persistSessionProgress() {
+  if (!session || session.isBank) return;
+  const answeredQids = {};
+  session.queue.forEach((item, i) => {
+    if (session.answers[i] !== null && session.answers[i] !== undefined) {
+      answeredQids[item.qid] = true;
+    }
+  });
+  progressStore[session.topicId] = {
+    queue: session.queue,
+    answers: session.answers,
+    currentIndex: session.currentIndex,
+    score: session.score,
+    everWrongQids: Array.from(session.everWrongQids),
+    requeuedQids: Array.from(session.requeuedQids),
+    repeatMode: session.repeatMode,
+    delayMinutes: session.delayMinutes,
+    finished: false,
+    answeredQids: answeredQids
+  };
+  saveProgress();
+}
+
+function currentQuestionData(qid) {
+  return QID_INDEX[qid] ? QID_INDEX[qid].question : null;
+}
+
+function renderQuizItem() {
+  const item = session.queue[session.currentIndex];
+  const q = currentQuestionData(item.qid);
+  if (!q) return;
+
+  questionCountLabel.textContent = `QUESTION ${session.currentIndex + 1} OF ${session.queue.length}`;
+  scorePill.textContent = `Score: ${session.score}`;
+  reviewBadge.classList.toggle('visible', !!item.review);
+  questionTextEl.textContent = q.question;
+
+  optionsContainer.innerHTML = '';
+  const chosen = session.answers[session.currentIndex];
+  const isLocked = chosen !== null && chosen !== undefined;
+
+  q.options.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    const letter = String.fromCharCode(65 + idx);
+    btn.innerHTML = `<div class="option-badge">${letter}</div><div class="option-text">${escapeHtml(optText)}</div>`;
+
+    if (isLocked) {
+      btn.classList.add('locked');
+      if (idx === q.correct) btn.classList.add('correct');
+      if (idx === chosen && chosen !== q.correct) btn.classList.add('wrong');
+      if (idx !== q.correct && idx !== chosen) btn.classList.add('dimmed');
+    } else {
+      btn.addEventListener('click', () => selectAnswer(idx));
+    }
+    optionsContainer.appendChild(btn);
+  });
+
+  prevBtn.disabled = session.currentIndex === 0;
+  const isLast = session.currentIndex === session.queue.length - 1;
+  nextBtn.textContent = isLast ? 'Finish Quiz ›' : 'Next ›';
+  nextBtn.disabled = !isLocked;
+
+  updateHeader();
+}
+
+function selectAnswer(idx) {
+  const item = session.queue[session.currentIndex];
+  const q = currentQuestionData(item.qid);
+  if (!q) return;
+  if (session.answers[session.currentIndex] !== null && session.answers[session.currentIndex] !== undefined) return;
+
+  session.answers[session.currentIndex] = idx;
+  const isCorrect = idx === q.correct;
+
+  if (isCorrect) {
+    playCorrectSound();
+    session.score += 1;
+  } else {
+    playWrongSound();
+    session.everWrongQids.add(item.qid);
+    const ref = QID_INDEX[item.qid] || {};
+    const topicIdForBank = session.isBank ? ref.topicId : session.topicId;
+    const categoryIdForBank = session.isBank ? ref.categoryId : session.categoryId;
+    addToMistakesBank(item.qid, topicIdForBank, categoryIdForBank);
+    handleRequeue(item, q);
+  }
+
+  persistSessionProgress();
+  renderQuizItem();
+}
+
+function handleRequeue(item, q) {
+  if (session.requeuedQids.has(item.qid)) return; // already requeued once this session
+  if (session.repeatMode === 'none') return;
+
+  session.requeuedQids.add(item.qid);
+  const newItem = makeQueueItem(q, true);
+
+  if (session.repeatMode === 'end') {
+    session.queue.push(newItem);
+    session.answers.push(null);
+    persistSessionProgress();
+    showToast('Missed question requeued for review');
+  } else if (session.repeatMode === 'delay') {
+    const delayMs = session.delayMinutes * 60 * 1000;
+    const timer = setTimeout(() => {
+      requeueDelayedItem(newItem);
+    }, delayMs);
+    session.timers.push(timer);
+  }
+}
+
+function requeueDelayedItem(newItem) {
+  if (!session) return; // session ended/abandoned
+  const onQuizScreen = screens.quiz.classList.contains('active');
+  if (onQuizScreen) {
+    const insertAt = session.currentIndex + 1;
+    session.queue.splice(insertAt, 0, newItem);
+    session.answers.splice(insertAt, 0, null);
+    showToast('Missed question requeued for review');
+    persistSessionProgress();
+    renderQuizItem();
+  } else {
+    // quiz already finished / on results
+    session.queue.push(newItem);
+    session.answers.push(null);
+    session.currentIndex = session.queue.length - 1;
+    persistSessionProgress();
+    showToast('Missed question requeued for review');
+    renderQuizItem();
+    showScreen('quiz');
+  }
+}
+
+prevBtn.addEventListener('click', () => {
+  if (session.currentIndex > 0) {
+    session.currentIndex -= 1;
+    persistSessionProgress();
+    renderQuizItem();
+  }
+});
+
+nextBtn.addEventListener('click', () => {
+  const isLast = session.currentIndex === session.queue.length - 1;
+  if (isLast) {
+    finishQuiz();
+  } else {
+    session.currentIndex += 1;
+    persistSessionProgress();
+    renderQuizItem();
+  }
+});
+
+/* ===================== RESULTS ===================== */
+const resultsScore = document.getElementById('results-score');
+const resultsCaption = document.getElementById('results-caption');
+const statCorrect = document.getElementById('stat-correct');
+const statWrong = document.getElementById('stat-wrong');
+const statTotal = document.getElementById('stat-total');
+const missedSection = document.getElementById('missed-section');
+
+function finishQuiz() {
+  // Determine unique questions attempted and final correctness
+  const uniqueQids = Array.from(new Set(session.queue.map(item => item.qid)));
+  const total = uniqueQids.length;
+  let correctCount = 0;
+  const wrongEntries = [];
+
+  uniqueQids.forEach(qid => {
+    const q = currentQuestionData(qid);
+    if (!q) return;
+    const everWrong = session.everWrongQids.has(qid);
+    if (!everWrong) {
+      correctCount += 1;
+    } else {
+      // find the last chosen (wrong) answer index for display
+      let lastChosen = null;
+      for (let i = session.queue.length - 1; i >= 0; i--) {
+        if (session.queue[i].qid === qid && session.answers[i] !== null && session.answers[i] !== undefined) {
+          lastChosen = session.answers[i];
+          break;
+        }
+      }
+      wrongEntries.push({ qid, q, chosen: lastChosen });
+    }
+  });
+
+  const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+  resultsScore.textContent = `${pct}%`;
+  resultsCaption.textContent = pct === 100 ? 'Perfect score — excellent work.' : `You answered ${correctCount} of ${total} correctly.`;
+  statCorrect.textContent = correctCount;
+  statWrong.textContent = wrongEntries.length;
+  statTotal.textContent = total;
+
+  missedSection.innerHTML = '';
+  if (wrongEntries.length === 0) {
+    missedSection.innerHTML = `
+      <div class="empty-state">
+        <div class="emoji">🎉</div>
+        <div>No missed questions — great job!</div>
+      </div>
+    `;
+  } else {
+    const titleEl = document.createElement('div');
+    titleEl.className = 'missed-section-title';
+    titleEl.textContent = 'Review missed questions';
+    missedSection.appendChild(titleEl);
+
+    const list = document.createElement('div');
+    list.className = 'missed-list';
+    wrongEntries.forEach((entry, i) => {
+      const div = document.createElement('div');
+      div.className = 'missed-item';
+      const yourAnswer = entry.chosen !== null ? entry.q.options[entry.chosen] : '—';
+      const correctAnswer = entry.q.options[entry.q.correct];
+      div.innerHTML = `
+        <div class="missed-num">QUESTION ${i + 1}</div>
+        <div class="missed-q">${escapeHtml(entry.q.question)}</div>
+        <div class="missed-answer-row"><span class="tag wrong-tag">YOUR ANSWER</span><span>${escapeHtml(yourAnswer)}</span></div>
+        <div class="missed-answer-row"><span class="tag correct-tag">CORRECT</span><span>${escapeHtml(correctAnswer)}</span></div>
+        <div class="missed-actions"><button class="remove-mistake-btn" data-qid="${entry.qid}">Remove from mistakes bank</button></div>
+      `;
+      list.appendChild(div);
+    });
+    missedSection.appendChild(list);
+
+    missedSection.querySelectorAll('.remove-mistake-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        removeFromMistakesBank(parseInt(btn.dataset.qid, 10));
+        btn.closest('.missed-item').style.opacity = '0.4';
+        btn.textContent = 'Removed';
+        btn.disabled = true;
+      });
+    });
+  }
+
+  // mark finished in storage (unique-question progress remains, but session queue considered done)
+  if (!session.isBank) {
+    const saved = progressStore[session.topicId];
+    if (saved) {
+      saved.finished = true;
+      saveProgress();
+    }
+  }
+
+  showScreen('results');
+}
+
+document.getElementById('restart-btn').addEventListener('click', () => {
+  clearSessionTimers();
+  if (session && !session.isBank) {
+    delete progressStore[session.topicId];
+    saveProgress();
+  }
+  session = null;
+  if (activeTopicRef && activeTopicRef.isBank) {
+    renderCategories();
+    showScreen('categories');
+  } else {
+    // return to setup panel fresh
+    const topic = currentCategory ? currentCategory.topics.find(t => t.id === (activeTopicRef ? activeTopicRef.id : null)) : null;
+    if (topic) {
+      openTopicSetup(topic);
+    } else {
+      renderCategories();
+      showScreen('categories');
+    }
+  }
+});
+
+function clearSessionTimers() {
+  if (session && session.timers) {
+    session.timers.forEach(t => clearTimeout(t));
+  }
+}
+
+/* ===================== INIT ===================== */
+renderCategories();
+showScreen('categories');
+
+</script>
+
+</body>
+</html>
